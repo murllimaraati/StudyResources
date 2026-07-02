@@ -1,0 +1,5532 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyResource</title>
+  <link rel="icon" type="image/png" href="studyresource-icon-fixed.png" />
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+    }
+
+    :root {
+      --bg: #f7f9fb;
+      --surface: #ffffff;
+      --surface-soft: #f2f6f8;
+      --surface-muted: #eaf0f3;
+      --text: #111827;
+      --text-muted: #536271;
+      --text-soft: #6b7785;
+      --line: #dfe7ed;
+      --line-strong: #cad6df;
+      --accent: #18794e;
+      --accent-strong: #11663f;
+      --accent-soft: #e8f5ee;
+      --danger: #c62828;
+      --shadow-soft: 0 12px 30px rgba(17, 24, 39, 0.07);
+      --shadow-hover: 0 18px 42px rgba(17, 24, 39, 0.1);
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(24, 121, 78, 0.28);
+      outline-offset: 2px;
+    }
+
+    body.dark-mode {
+      --bg: #101010;
+      --surface: #181818;
+      --surface-soft: #202020;
+      --surface-muted: #2d2d2d;
+      --text: #f5f5f5;
+      --text-muted: #c9d1d9;
+      --text-soft: #bdbdbd;
+      --line: #333333;
+      --line-strong: #444444;
+      --accent: #b8f0bf;
+      --accent-strong: #8bd99a;
+      --accent-soft: #203c2e;
+      --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.28);
+      --shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.34);
+      background: #101010;
+      color: #f5f5f5;
+    }
+
+    .page {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    #loginPage,
+    #registerPage,
+    #forgotPasswordPage {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      padding: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .auth-box h1 {
+      text-align: center;
+      margin-bottom: 24px;
+      font-size: 28px;
+    }
+
+    .auth-note {
+      color: #555;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .auth-box label {
+      display: block;
+      margin-bottom: 8px;
+      margin-top: 14px;
+      font-weight: 600;
+    }
+
+    .auth-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .auth-box button,
+    .topbar button,
+    .work-topbar button,
+    .action-group button {
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .auth-box > button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background: #111;
+      color: #fff;
+    }
+
+    .auth-box > .forgot-password-link {
+      width: auto;
+      display: block;
+      margin: 10px auto 0;
+      padding: 0;
+      background: transparent;
+      color: #4c3f9f;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .auth-back-button {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 8px;
+      background: #111;
+      color: #fff;
+      cursor: pointer;
+      font-size: 24px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .auth-back-button svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .auth-back-button:hover {
+      opacity: 0.9;
+    }
+
+    .password-row {
+      position: relative;
+      display: block;
+      width: 100%;
+    }
+
+    .password-row input {
+      width: 100%;
+      padding-right: 46px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none;
+      border-radius: 0;
+      background: transparent !important;
+      color: #666 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .password-toggle:hover {
+      color: #111 !important;
+      opacity: 1 !important;
+    }
+
+    .password-toggle svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    .auth-box button:hover,
+    .topbar button:hover,
+    .work-topbar button:hover,
+    .action-group button:hover {
+      opacity: 0.9;
+    }
+
+    .secondary-button {
+      background: #e9ecef !important;
+      color: #111 !important;
+    }
+
+    .danger-button {
+      background: #c62828 !important;
+      color: #fff !important;
+    }
+
+    .success-button {
+      background: #1b5e20 !important;
+      color: #fff !important;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .error,
+    .success,
+    .info {
+      margin-top: 12px;
+      font-size: 14px;
+      text-align: center;
+      min-height: 20px;
+      line-height: 1.4;
+    }
+
+    .error {
+      color: #c62828;
+    }
+
+    .success {
+      color: #1b5e20;
+    }
+
+    .info {
+      color: #555;
+    }
+
+    #homePage,
+    #gcsePage,
+    #gcseSubjectsHubPage,
+    #subjectBoardsPage,
+    #aqaGcsePage,
+    #aqaSubjectPage,
+    #paperDetailPage,
+    #searchResultsPage,
+    #adminPage,
+    #settingsPage {
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .topbar {
+      width: 100%;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(223, 231, 237, 0.92);
+      background: rgba(255, 255, 255, 0.96);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .topbar button,
+    .work-topbar button,
+    .action-group button {
+      padding: 10px 18px;
+      background: var(--text);
+      color: white;
+      width: auto;
+    }
+
+    .home-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
+    }
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.topbar .site-brand {
+  background: transparent;
+  padding: 0;
+}
+
+.site-brand:hover {
+  opacity: 0.82;
+}
+
+.site-brand img {
+  display: block;
+  height: 44px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-brand img {
+  display: block;
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+}
+
+    .home-nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .home-nav a,
+    .home-nav button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 40px;
+      padding: 9px 14px;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .home-nav a:hover,
+    .home-nav button:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-soft);
+      color: var(--accent);
+      opacity: 1;
+    }
+
+    .home-nav #adminButton {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    .home-nav #adminButton:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-soft);
+      color: var(--accent);
+    }
+    .home-main {
+      flex: 1;
+      background: var(--surface);
+    }
+
+    .home-hero {
+      position: relative;
+      min-height: 560px;
+      display: flex;
+      align-items: center;
+      background-image: url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=80');
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .home-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(8, 16, 24, 0.78), rgba(8, 16, 24, 0.58) 52%, rgba(8, 16, 24, 0.32));
+    }
+
+    .hero-inner {
+      position: relative;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 86px 24px;
+    }
+
+    .home-hero h1 {
+      max-width: 760px;
+      font-size: 54px;
+      line-height: 1.05;
+      margin-bottom: 14px;
+      letter-spacing: 0;
+    }
+
+    .hero-copy {
+      max-width: 640px;
+      color: #edf2f7;
+      font-size: 20px;
+      line-height: 1.5;
+      margin-bottom: 26px;
+    }
+
+    .hero-search {
+      display: flex;
+      width: 100%;
+      max-width: 780px;
+      min-height: 62px;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero-search input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      color: var(--text);
+      font-size: 17px;
+      padding: 0 18px;
+      outline: none;
+    }
+
+    .hero-search button {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 0 30px;
+      transition: background 0.2s ease;
+    }
+
+    .hero-search button:hover {
+      background: var(--accent-strong);
+    }
+
+
+    .home-section {
+      padding: 64px 24px;
+      background: var(--surface);
+    }
+
+    .home-section.alt-section {
+      background: var(--surface-soft);
+    }
+
+    .section-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .section-heading {
+      max-width: 720px;
+      margin-bottom: 28px;
+    }
+
+    .section-heading h2 {
+      color: var(--text);
+      font-size: 34px;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      letter-spacing: 0;
+    }
+
+    .section-heading p {
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+
+    .subject-search {
+      width: 100%;
+      max-width: 560px;
+      margin: -8px 0 22px;
+    }
+
+    .subject-search input {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      padding: 13px 14px;
+    }
+
+    .subject-search input::placeholder {
+      color: var(--text-soft);
+    }
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .resource-card,
+    .paper-row,
+    .step-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 20px;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+    }
+
+    button.resource-card {
+      width: 100%;
+      appearance: none;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    button.resource-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .resource-card.static-card {
+      cursor: default;
+    }
+
+    .resource-card.static-card:hover {
+      border-color: var(--line);
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+      transform: none;
+    }
+
+    .resource-card.static-card .status,
+    .gcse-click-card.gcse-static-card .gcse-card-meta {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .resource-card h3,
+    .step-item h3 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .resource-card p,
+    .paper-row p,
+    .step-item p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .resource-card .status {
+      display: inline-flex;
+      margin-top: 14px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 9px;
+    }
+
+
+    .gcse-main {
+      flex: 1;
+      background: var(--surface);
+    }
+
+    .gcse-hero {
+      background: linear-gradient(180deg, #f5f8fa 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 72px 24px 46px;
+    }
+
+    .gcse-hero-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .gcse-kicker {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .gcse-hero h1 {
+      font-size: 48px;
+      line-height: 1.08;
+      margin-bottom: 12px;
+      letter-spacing: 0;
+    }
+
+    .gcse-hero p {
+      max-width: 700px;
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .gcse-placeholder-message {
+      min-height: 22px;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 18px;
+    }
+
+    .gcse-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .gcse-subject-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .gcse-click-card {
+      width: 100%;
+      min-height: 146px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      padding: 20px;
+      text-align: left;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .gcse-click-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .gcse-click-card.gcse-static-card {
+      cursor: default;
+    }
+
+    .gcse-click-card.gcse-static-card:hover {
+      border-color: var(--line);
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+      transform: none;
+    }
+
+    .gcse-click-card.gcse-static-card .gcse-card-meta {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+    .gcse-click-card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .gcse-click-card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .gcse-card-meta {
+      display: inline-flex;
+      margin-top: 14px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 9px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .breadcrumb button {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0;
+    }
+
+    .breadcrumb button:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .board-subject-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .board-subject-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 20px;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .board-subject-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .board-subject-card.is-static-card {
+      cursor: default;
+    }
+
+    .board-subject-card.is-static-card:hover {
+      border-color: var(--line);
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+      transform: none;
+    }
+
+    .board-subject-card.is-static-card .paper-count {
+      display: inline-flex;
+      margin-bottom: 0;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 9px;
+    }
+
+    .board-subject-card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .paper-count {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .view-papers-button {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 11px 14px;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .view-papers-button:hover {
+      background: var(--accent);
+      opacity: 1;
+    }
+
+    .filter-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 20px;
+      margin-bottom: 28px;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .filter-field label {
+      display: block;
+      color: #344250;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .filter-field select {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      padding: 11px 12px;
+    }
+
+    .filter-message {
+      min-height: 22px;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+
+    .paper-group-list {
+      display: grid;
+      gap: 20px;
+    }
+
+    .paper-group {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+    }
+
+    .paper-group-header {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 20px;
+    }
+
+    .paper-group-header h3 {
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .empty-paper-state {
+      padding: 24px;
+    }
+
+    .empty-paper-state h3 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .empty-paper-state p {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .subject-paper-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 17px 20px;
+      border-bottom: 1px solid #edf0f4;
+    }
+
+    .subject-paper-row:last-child {
+      border-bottom: none;
+    }
+
+    .subject-paper-title {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .paper-resource-links {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .paper-resource-links button {
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      min-height: 38px;
+      padding: 9px 12px;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .paper-resource-links button:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .paper-detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .paper-detail-card,
+    .related-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 22px;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+    }
+
+    .metadata-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .metadata-item {
+      border: 1px solid #edf0f4;
+      border-radius: 8px;
+      background: #f8fbfc;
+      padding: 14px;
+    }
+
+    .metadata-label {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .metadata-value {
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .paper-action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .paper-action-button {
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 12px 18px;
+    }
+
+    .paper-action-button.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .paper-action-button.secondary {
+      background: #ffffff;
+      color: var(--text);
+      border-top: 1px solid var(--line);
+    }
+
+    .related-card h2 {
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .related-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .related-link {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 13px 14px;
+      text-align: left;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .related-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .search-page-header {
+      background: linear-gradient(180deg, #f5f8fa 0%, #ffffff 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 52px 24px 44px;
+    }
+
+    .search-page-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .search-page-header h1 {
+      font-size: 42px;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .search-page-header p {
+      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .search-results-form {
+      display: flex;
+      width: 100%;
+      min-height: 56px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+    }
+
+    .search-results-form input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      padding: 0 16px;
+    }
+
+    .search-results-form button {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 0 24px;
+    }
+
+    .search-layout {
+      display: grid;
+      grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .search-filter-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 20px;
+      position: sticky;
+      top: 92px;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+    }
+
+    .search-filter-panel h2 {
+      font-size: 22px;
+      margin-bottom: 14px;
+    }
+
+    .search-filter-field {
+      margin-bottom: 14px;
+    }
+
+    .search-filter-field label {
+      display: block;
+      color: #344250;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .search-filter-field select {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      padding: 11px 12px;
+    }
+
+    .search-results-summary {
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .search-results-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .search-result-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 20px;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.03);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-result-card:hover {
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .search-result-card h3 {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .search-result-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-result-meta span {
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: #344250;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 10px;
+    }
+
+    .search-result-card button {
+      border: none;
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      border-top: 1px solid var(--line);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 42px;
+      padding: 11px 16px;
+    }
+
+    .search-result-card button:hover {
+      background: var(--accent);
+    }
+
+    .paper-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .paper-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .paper-row strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .paper-tag {
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: #344250;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .step-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .home-footer {
+      background: #ffffff;
+      color: var(--text);
+      border-top: 1px solid var(--line);
+      padding: 32px 24px;
+    }
+
+    .footer-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .center-content {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 48px;
+      font-weight: bold;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #workPage {
+      background: #000000;
+      color: white;
+      flex-direction: column;
+    }
+
+    .work-topbar {
+      width: 100%;
+      padding: 16px 24px;
+      border-bottom: 1px solid #222;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .work-topbar button {
+      border: 1px solid #fff;
+      background: transparent;
+      color: white;
+    }
+
+    .work-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .admin-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .admin-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .admin-subtitle {
+      color: #555;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .admin-message {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f2f4f7;
+      color: #333;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .admin-message.show {
+      display: block;
+    }
+
+    .admin-message.success {
+      background: #edf7ed;
+      color: #1b5e20;
+    }
+
+    .admin-message.error {
+      background: #fdecec;
+      color: #c62828;
+    }
+
+    .admin-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    th,
+    td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8f8f8;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-admin {
+      background: #111;
+      color: #fff;
+    }
+
+    .badge-user {
+      background: #e9ecef;
+      color: #111;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-note {
+      margin-top: 16px;
+      color: #666;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .settings-container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .settings-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .settings-subtitle {
+      color: #555;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .settings-panel {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      padding: 20px;
+    }
+
+    .settings-panel h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .settings-panel label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      margin-top: 14px;
+    }
+
+    .settings-panel input,
+    .settings-panel select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      background: #fff;
+      color: #111;
+    }
+
+    .settings-panel button:not(.password-toggle) {
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 16px;
+      padding: 10px 18px;
+      background: #111;
+      color: #fff;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .settings-panel button:not(.password-toggle):hover {
+      opacity: 0.9;
+    }
+
+    .setting-message {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .setting-message.success {
+      color: #1b5e20;
+    }
+
+    .setting-message.error {
+      color: #c62828;
+    }
+
+    .settings-detail,
+    .demo-note {
+      color: #666;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .settings-logout-button {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      margin-top: 16px;
+      padding: 12px;
+      transition: opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .settings-logout-button:hover {
+      opacity: 0.9;
+    }
+
+    body.dark-mode .auth-box,
+    body.dark-mode .settings-panel,
+    body.dark-mode .admin-table-wrapper {
+      background: #181818;
+      border-color: #333;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .auth-note,
+    body.dark-mode .info,
+    body.dark-mode .admin-subtitle,
+    body.dark-mode .admin-note,
+    body.dark-mode .settings-subtitle,
+    body.dark-mode .settings-detail,
+    body.dark-mode .demo-note {
+      color: #bdbdbd;
+    }
+
+    body.dark-mode #homePage,
+    body.dark-mode #gcsePage,
+    body.dark-mode #gcseSubjectsHubPage,
+    body.dark-mode #subjectBoardsPage,
+    body.dark-mode #aqaGcsePage,
+    body.dark-mode #aqaSubjectPage,
+    body.dark-mode #paperDetailPage,
+    body.dark-mode #searchResultsPage,
+    body.dark-mode #adminPage,
+    body.dark-mode #settingsPage {
+      background: #17191c;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .topbar {
+      background: #111111;
+      border-bottom-color: #262626;
+    }
+
+    body.dark-mode .topbar button:not(.site-brand) {
+      background: #252525;
+      border: 1px solid #3a3a3a;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .site-brand,
+    body.dark-mode .home-nav a,
+    body.dark-mode .home-nav button {
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .topbar .site-brand img {
+      filter: brightness(1.55) saturate(1.45) contrast(1.12) drop-shadow(0 0 8px rgba(184, 240, 191, 0.5));
+      opacity: 1;
+    }
+
+    body.dark-mode .home-nav a:hover,
+    body.dark-mode .home-nav button:hover {
+      background: #203c2e;
+      color: #b8f0bf;
+    }
+
+    body.dark-mode .home-nav [data-auth-button] {
+      background: #252525;
+      border: 1px solid #3a3a3a;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .home-nav [data-auth-button]:hover,
+    body.dark-mode .topbar button:not(.site-brand):hover {
+      background: #203c2e;
+      border-color: #4f7d5c;
+      color: #b8f0bf;
+    }
+
+    body.dark-mode .hero-search button,
+    body.dark-mode .search-results-form button {
+      background: #18794e !important;
+      border-color: #18794e !important;
+      color: #ffffff !important;
+    }
+
+    body.dark-mode .hero-search button:hover,
+    body.dark-mode .search-results-form button:hover {
+      background: #11663f !important;
+      border-color: #11663f !important;
+      color: #ffffff !important;
+    }
+
+    body.dark-mode .home-nav #adminButton {
+      background: #252525;
+      border: 1px solid #3a3a3a;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .home-main,
+    body.dark-mode .gcse-main,
+    body.dark-mode .home-section {
+      background: #17191c;
+    }
+
+    body.dark-mode .home-section.alt-section,
+    body.dark-mode .gcse-hero {
+      background: #181818;
+    }
+
+    body.dark-mode .gcse-hero {
+      border-bottom-color: #333;
+    }
+
+    body.dark-mode .section-heading p,
+    body.dark-mode .gcse-hero p,
+    body.dark-mode .resource-card p,
+    body.dark-mode .gcse-click-card p,
+    body.dark-mode .paper-count,
+    body.dark-mode .paper-row p,
+    body.dark-mode .step-item p {
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .gcse-kicker,
+    body.dark-mode .gcse-placeholder-message,
+    body.dark-mode .filter-message,
+    body.dark-mode .breadcrumb button {
+      color: #b8f0bf;
+    }
+
+    body.dark-mode .breadcrumb {
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .resource-card,
+    body.dark-mode .gcse-click-card,
+    body.dark-mode .board-subject-card,
+    body.dark-mode .filter-panel,
+    body.dark-mode .paper-group,
+    body.dark-mode .paper-row,
+    body.dark-mode .step-item {
+      background: #181818;
+      border-color: #333;
+      color: #f5f5f5;
+    }
+    body.dark-mode .filter-field label,
+    body.dark-mode .subject-paper-title {
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .filter-field select {
+      background: #111;
+      border-color: #444;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .paper-group-header {
+      background: #202020;
+      border-bottom-color: #333;
+    }
+
+    body.dark-mode .subject-paper-row {
+      border-bottom-color: #333;
+    }
+
+    body.dark-mode .paper-resource-links button {
+      background: #111;
+      border-color: #444;
+      color: #b8f0bf;
+    }
+
+    body.dark-mode .paper-resource-links button:hover {
+      background: #203c2e;
+      border-color: #b8f0bf;
+    }
+
+    body.dark-mode .view-papers-button {
+      background: #111111;
+      border: 1px solid #444444;
+      color: #b8f0bf;
+    }
+
+    body.dark-mode .view-papers-button:hover {
+      background: #203c2e;
+      border-color: #b8f0bf;
+      color: #ffffff;
+    }
+
+    body.dark-mode .paper-detail-card,
+    body.dark-mode .related-card,
+    body.dark-mode .metadata-item,
+    body.dark-mode .related-link,
+    body.dark-mode .search-filter-panel,
+    body.dark-mode .search-result-card {
+      background: #181818;
+      border-color: #333;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .metadata-item {
+      background: #202020;
+    }
+
+    body.dark-mode .metadata-label {
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .metadata-value {
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .related-link:hover {
+      background: #203c2e;
+      border-color: #b8f0bf;
+    }
+
+    body.dark-mode .search-page-header {
+      background: #181818;
+      border-bottom-color: #333;
+    }
+
+    body.dark-mode .search-page-header p,
+    body.dark-mode .search-results-summary {
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .search-results-form,
+    body.dark-mode .subject-search input,
+    body.dark-mode .search-filter-field select {
+      background: #111;
+      border-color: #444;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .search-results-form input {
+      background: #111;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .search-filter-field label {
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .search-result-meta span {
+      background: #202020;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .resource-card .status,
+    body.dark-mode .gcse-card-meta {
+      background: #203c2e;
+      color: #b8f0bf;
+    }
+
+    body.dark-mode .resource-card.static-card .status,
+    body.dark-mode .gcse-click-card.gcse-static-card .gcse-card-meta,
+    body.dark-mode .board-subject-card.is-static-card .paper-count {
+      background: #2d2d2d;
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .paper-tag {
+      background: #2d2d2d;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .home-footer {
+      background: #000000;
+      border-top-color: #000000;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .footer-links a {
+      color: #c9d1d9;
+    }
+
+    body.dark-mode .footer-brand img {
+      filter: brightness(1.25) saturate(1.2) drop-shadow(0 0 6px rgba(184, 240, 191, 0.22));
+    }
+
+    body.dark-mode .auth-box input,
+    body.dark-mode .settings-panel input,
+    body.dark-mode .settings-panel select {
+      background: #111;
+      border-color: #444;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .secondary-button {
+      background: #2d2d2d !important;
+      color: #f5f5f5 !important;
+    }
+
+    body.dark-mode .auth-back-button {
+      background: #2d2d2d;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .auth-box > .forgot-password-link {
+      background: transparent;
+      color: #b9adff;
+    }
+
+    body.dark-mode th {
+      background: #202020;
+    }
+
+    body.dark-mode th,
+    body.dark-mode td {
+      border-bottom-color: #333;
+    }
+
+    body.dark-mode .badge-user {
+      background: #2d2d2d;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .admin-message {
+      background: #242424;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .admin-message.success {
+      background: #17351c;
+      color: #b8f0bf;
+    }
+
+    body.dark-mode .admin-message.error {
+      background: #3a1717;
+      color: #ffb7b7;
+    }
+
+    body.dark-mode .setting-message.success {
+      color: #b8f0bf;
+    }
+
+    body.dark-mode .setting-message.error {
+      color: #ffb7b7;
+    }
+
+    @media (max-width: 920px) {
+      .home-topbar {
+        align-items: flex-start;
+      }
+
+      .home-nav {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .resource-grid,
+      .gcse-card-grid,
+      .board-subject-grid,
+      .filter-grid,
+      .steps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+
+      .gcse-subject-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .paper-row {
+        grid-template-columns: 1fr;
+      }
+
+      .paper-detail-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .search-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .search-filter-panel {
+        position: static;
+      }
+
+      .subject-paper-row {
+        grid-template-columns: 1fr;
+      }
+
+      .paper-resource-links {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .center-content {
+        font-size: 36px;
+      }
+
+      .topbar {
+        padding: 12px 16px;
+      }
+
+      .site-brand {
+        font-size: 18px;
+      }
+
+      .home-nav {
+        gap: 6px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+
+      .home-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .home-nav a,
+      .home-nav button {
+        font-size: 14px;
+        min-height: 38px;
+        padding: 9px 10px;
+        white-space: nowrap;
+      }
+
+      .home-hero {
+        min-height: 520px;
+      }
+
+      .gcse-hero {
+        padding: 48px 18px 34px;
+      }
+
+      .hero-inner {
+        padding: 58px 18px;
+      }
+
+      .home-hero h1,
+      .gcse-hero h1 {
+        font-size: 38px;
+        line-height: 1.1;
+      }
+
+      .hero-copy {
+        font-size: 18px;
+      }
+
+      .hero-search {
+        flex-direction: column;
+        box-shadow: 0 16px 32px rgba(0, 0, 0, 0.18);
+      }
+
+      .hero-search input {
+        min-height: 56px;
+      }
+
+      .hero-search button {
+        min-height: 52px;
+      }
+
+      .search-results-form {
+        flex-direction: column;
+      }
+
+      .search-results-form input {
+        min-height: 54px;
+      }
+
+      .search-results-form button {
+        min-height: 50px;
+      }
+
+      .metadata-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-result-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .paper-action-button {
+        width: 100%;
+      }
+
+      .home-section {
+        padding: 46px 18px;
+      }
+
+      .section-heading h2 {
+        font-size: 28px;
+      }
+
+      .resource-grid,
+      .gcse-card-grid,
+      .board-subject-grid,
+      .filter-grid,
+      .steps-grid,
+
+      .gcse-subject-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .resource-card,
+      .gcse-click-card,
+      .board-subject-card,
+      .paper-detail-card,
+      .related-card,
+      .search-result-card,
+      .filter-panel {
+        padding: 18px;
+      }
+
+      .gcse-click-card {
+        min-height: auto;
+      }
+
+      .subject-paper-row {
+        padding: 15px 16px;
+      }
+
+      .paper-resource-links button {
+        flex: 1 1 132px;
+      }
+
+      .paper-row {
+        gap: 10px;
+      }
+
+      .search-page-header {
+        padding: 42px 18px 34px;
+      }
+
+      .search-page-header h1 {
+        font-size: 34px;
+      }
+
+      .admin-title {
+        font-size: 26px;
+      }
+
+      .settings-title {
+        font-size: 26px;
+      }
+
+      .password-row {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .home-hero h1,
+      .gcse-hero h1 {
+        font-size: 34px;
+      }
+
+      .hero-copy,
+      .gcse-hero p,
+      .search-page-header p {
+        font-size: 16px;
+      }
+
+      .metadata-grid {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="loginPage" class="page">
+    <button class="auth-back-button" aria-label="Back to home" onclick="showPage('homePage')">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M15 6l-6 6 6 6"></path>
+      </svg>
+    </button>
+    <div class="auth-box">
+      <h1>Sign In</h1>
+
+      <label for="loginIdentifier">Username or Email</label>
+      <input type="text" id="loginIdentifier" placeholder="Enter username or email" />
+
+      <label for="password">Password</label>
+      <div class="password-row">
+        <input type="password" id="password" placeholder="Enter password" />
+        <button
+          type="button"
+          class="password-toggle"
+          aria-label="Show password"
+          onmousedown="revealPassword('password', this)"
+          onmouseup="concealPassword('password', this)"
+          onmouseleave="concealPassword('password', this)"
+          ontouchstart="revealPassword('password', this)"
+          ontouchend="concealPassword('password', this)"
+          ontouchcancel="concealPassword('password', this)"
+        >
+          <span class="icon-eye-closed"></span>
+        </button>
+      </div>
+
+      <button class="forgot-password-link" onclick="openForgotPasswordPage()">Forgot Password?</button>
+      <button onclick="login()">Login</button>
+      <button class="secondary-button" onclick="showPage('registerPage')">Register</button>
+
+      <div class="error" id="errorMsg"></div>
+    </div>
+  </div>
+
+  <div id="registerPage" class="page">
+    <div class="auth-box">
+      <h1>Register</h1>
+
+      <label for="registerEmail">Email</label>
+      <input type="email" id="registerEmail" placeholder="Enter email" />
+
+      <label for="registerUsername">Username</label>
+      <input type="text" id="registerUsername" placeholder="Create username" />
+
+      <label for="registerPassword">Password</label>
+      <div class="password-row">
+        <input type="password" id="registerPassword" placeholder="Create password" />
+        <button
+          type="button"
+          class="password-toggle"
+          aria-label="Show password"
+          onmousedown="revealPassword('registerPassword', this)"
+          onmouseup="concealPassword('registerPassword', this)"
+          onmouseleave="concealPassword('registerPassword', this)"
+          ontouchstart="revealPassword('registerPassword', this)"
+          ontouchend="concealPassword('registerPassword', this)"
+          ontouchcancel="concealPassword('registerPassword', this)"
+        >
+          <span class="icon-eye-closed"></span>
+        </button>
+      </div>
+
+      <label for="registerConfirmPassword">Confirm Password</label>
+      <div class="password-row">
+        <input type="password" id="registerConfirmPassword" placeholder="Confirm password" />
+        <button
+          type="button"
+          class="password-toggle"
+          aria-label="Show password"
+          onmousedown="revealPassword('registerConfirmPassword', this)"
+          onmouseup="concealPassword('registerConfirmPassword', this)"
+          onmouseleave="concealPassword('registerConfirmPassword', this)"
+          ontouchstart="revealPassword('registerConfirmPassword', this)"
+          ontouchend="concealPassword('registerConfirmPassword', this)"
+          ontouchcancel="concealPassword('registerConfirmPassword', this)"
+        >
+          <span class="icon-eye-closed"></span>
+        </button>
+      </div>
+
+      <button onclick="registerUser()">Create Account</button>
+      <button class="secondary-button" onclick="showPage('loginPage')">Back to Login</button>
+
+      <div class="error" id="registerError"></div>
+      <div class="success" id="registerSuccess"></div>
+      <div class="info" id="registerInfo"></div>
+    </div>
+  </div>
+
+  <div id="forgotPasswordPage" class="page">
+    <div class="auth-box">
+      <h1>Reset Password</h1>
+      <p class="auth-note">Enter your email and Firebase will send a secure password reset link if the account exists.</p>
+
+      <label for="forgotEmail">Email</label>
+      <input type="email" id="forgotEmail" placeholder="Enter account email" />
+
+      <button onclick="sendFirebasePasswordResetEmailFromForm()">Send Reset Email</button>
+      <button class="secondary-button" onclick="showPage('loginPage')">Back to Login</button>
+
+      <div class="error" id="forgotError"></div>
+      <div class="success" id="forgotSuccess"></div>
+    </div>
+  </div>
+  <div id="homePage" class="page active">
+    <div class="topbar home-topbar">
+      <div class="topbar-left">
+       <button class="site-brand" type="button" onclick="showPage('homePage')" aria-label="Go to homepage">
+          <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </button>
+      </div>
+      <nav class="home-nav" aria-label="Main navigation">
+        <button type="button" onclick="openSearchResultsPage()">Search</button>
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button data-auth-button onclick="handleAuthButton()">Login</button>
+        <button id="adminButton" style="display:none;" onclick="openAdminPage()">Admin</button>
+      </nav>
+    </div>
+
+    <main class="home-main">
+      <section class="home-hero" id="gcseFocus">
+        <div class="hero-inner">
+          <h1>Find Past Papers Fast</h1>
+          <p class="hero-copy">Search GCSE papers by subject, year, and paper type</p>
+
+          <form class="hero-search" onsubmit="event.preventDefault(); openSearchResultsPage(document.getElementById('homeSearch').value);">
+            <input id="homeSearch" type="search" placeholder="Search GCSE maths, AQA biology, English paper 1..." aria-label="Search GCSE past papers" />
+            <button type="submit">Search</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="home-section" id="qualifications">
+        <div class="section-inner">
+          <div class="section-heading">
+            <h2>Choose a Qualification</h2>
+            <p>GCSE is open now. A Levels and IGCSE are coming soon.</p>
+          </div>
+          <div class="resource-grid">
+            <button class="resource-card" type="button" onclick="navigateTo('/gcse')">
+              <h3>GCSE</h3>
+              <p>Open the GCSE past paper collection.</p>
+              <span class="status">Open GCSE</span>
+            </button>
+            <article class="resource-card static-card" aria-disabled="true">
+              <h3>A Levels</h3>
+              <p>A Level past papers will be added here later.</p>
+              <span class="status">Coming soon</span>
+            </article>
+            <article class="resource-card static-card" aria-disabled="true">
+              <h3>IGCSE</h3>
+              <p>IGCSE papers are coming soon.</p>
+              <span class="status">Coming soon</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="home-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+         <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </div>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Disclaimer</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="gcsePage" class="page">
+    <div class="topbar home-topbar">
+      <div class="topbar-left">
+        <button class="site-brand" type="button" onclick="showPage('homePage')" aria-label="Go to homepage">
+          <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </button>
+        
+      </div>
+      <nav class="home-nav" aria-label="GCSE navigation">
+        <button type="button" onclick="openSearchResultsPage()">Search</button>
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button data-auth-button onclick="handleAuthButton()">Login</button>
+      </nav>
+    </div>
+
+    <main class="gcse-main">
+      <section class="gcse-hero">
+        <div class="gcse-hero-inner">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onclick="showPage('homePage')">Home</button>
+            <span>&gt;</span>
+            <span>GCSE</span>
+          </nav>
+          <div class="gcse-kicker">GCSE entry point</div>
+          <h1>GCSE Past Papers</h1>
+          <p>Choose an exam board to start finding GCSE question papers, mark schemes, inserts, and revision material. AQA is open now while the other boards are coming soon.</p>
+        </div>
+      </section>
+
+      <section class="home-section" id="gcseExamBoards">
+        <div class="section-inner">
+          <div class="section-heading">
+            <h2>Exam Boards</h2>
+            <p>AQA is open now. The other GCSE boards are coming soon.</p>
+          </div>
+          <div class="gcse-card-grid">
+            <button class="gcse-click-card" type="button" onclick="openGcseBoardPage('AQA')">
+              <h3>AQA</h3>
+              <p>Browse AQA GCSE papers, mark schemes, and inserts once they are added.</p>
+              <span class="gcse-card-meta">Open AQA</span>
+            </button>
+            <article class="gcse-click-card gcse-static-card" aria-disabled="true">
+              <h3>Edexcel</h3>
+              <p>Pearson Edexcel GCSE papers will be added here later.</p>
+              <span class="gcse-card-meta">Coming soon</span>
+            </article>
+            <article class="gcse-click-card gcse-static-card" aria-disabled="true">
+              <h3>OCR</h3>
+              <p>OCR GCSE papers will be added here later.</p>
+              <span class="gcse-card-meta">Coming soon</span>
+            </article>
+            <article class="gcse-click-card gcse-static-card" aria-disabled="true">
+              <h3>WJEC</h3>
+              <p>WJEC GCSE papers will be added here later.</p>
+              <span class="gcse-card-meta">Coming soon</span>
+            </article>
+            <article class="gcse-click-card gcse-static-card" aria-disabled="true">
+              <h3>Eduqas</h3>
+              <p>Eduqas GCSE papers will be added here later.</p>
+              <span class="gcse-card-meta">Coming soon</span>
+            </article>
+            <article class="gcse-click-card gcse-static-card" aria-disabled="true">
+              <h3>CCEA</h3>
+              <p>CCEA GCSE papers will be added here later.</p>
+              <span class="gcse-card-meta">Coming soon</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+
+    </main>
+
+    <footer class="home-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+         <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </div>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Disclaimer</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="gcseSubjectsHubPage" class="page">
+    <div class="topbar home-topbar">
+      <div class="topbar-left">
+        <button class="site-brand" type="button" onclick="showPage('homePage')" aria-label="Go to homepage">
+          <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </button>
+        
+      </div>
+      <nav class="home-nav" aria-label="GCSE subject hub navigation">
+        <button type="button" onclick="openSearchResultsPage()">Search</button>
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button data-auth-button onclick="handleAuthButton()">Login</button>
+      </nav>
+    </div>
+
+    <main class="gcse-main">
+      <section class="gcse-hero">
+        <div class="gcse-hero-inner">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onclick="showPage('homePage')">Home</button>
+            <span>&gt;</span>
+            <button type="button" onclick="showPage('gcsePage')">GCSE</button>
+            <span>&gt;</span>
+            <span>Subjects</span>
+          </nav>
+          <div class="gcse-kicker">GCSE &gt; Subjects</div>
+          <h1>GCSE Subjects</h1>
+          <p>Choose a GCSE subject first, then pick the exam board you need. AQA is open while the other boards are coming soon.</p>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <div class="section-inner">
+          <div class="section-heading">
+            <h2>Browse Subjects</h2>
+            <p>Start with the subject, then select AQA, Edexcel, OCR, or another board as routes are added.</p>
+          </div>
+          <div class="gcse-subject-grid">
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('maths')">
+              <h3>Maths</h3>
+              <p>Higher, foundation, calculator, and non-calculator papers.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('englishLanguage')">
+              <h3>English Language</h3>
+              <p>Reading, writing, inserts, and mark scheme routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('englishLiterature')">
+              <h3>English Literature</h3>
+              <p>Drama, poetry, prose, and unseen extract paper routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('biology')">
+              <h3>Biology</h3>
+              <p>Separate science and biology paper collections.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('chemistry')">
+              <h3>Chemistry</h3>
+              <p>Chemistry question papers, mark schemes, and reports.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('physics')">
+              <h3>Physics</h3>
+              <p>Physics papers, equations, and mark scheme routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('combinedScience')">
+              <h3>Combined Science</h3>
+              <p>Trilogy, synergy, higher, and foundation routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('history')">
+              <h3>History</h3>
+              <p>Period studies, depth studies, and source paper routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('geography')">
+              <h3>Geography</h3>
+              <p>Physical, human, fieldwork, and skills paper routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('computerScience')">
+              <h3>Computer Science</h3>
+              <p>Programming, algorithms, systems, and theory paper routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('businessStudies')">
+              <h3>Business Studies</h3>
+              <p>Business activity, operations, finance, and marketing paper routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+            <button class="gcse-click-card" type="button" onclick="openSubjectBoardsPage('religiousStudies')">
+              <h3>Religious Studies</h3>
+              <p>Beliefs, practices, themes, and ethics paper routes.</p>
+              <span class="gcse-card-meta">Choose board</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+         <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </div>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Disclaimer</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="subjectBoardsPage" class="page">
+    <div class="topbar home-topbar">
+      <div class="topbar-left">
+        <button class="site-brand" type="button" onclick="showPage('homePage')" aria-label="Go to homepage">
+          <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </button>
+        
+      </div>
+      <nav class="home-nav" aria-label="Subject exam board navigation">
+        <button type="button" onclick="openSearchResultsPage()">Search</button>
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button data-auth-button onclick="handleAuthButton()">Login</button>
+      </nav>
+    </div>
+
+    <main class="gcse-main">
+      <section class="gcse-hero">
+        <div class="gcse-hero-inner">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onclick="showPage('homePage')">Home</button>
+            <span>&gt;</span>
+            <button type="button" onclick="showPage('gcsePage')">GCSE</button>
+            <span>&gt;</span>
+            <button type="button" onclick="openGcseSubjectsHubPage()">Subjects</button>
+            <span>&gt;</span>
+            <span id="subjectBoardsBreadcrumb">Subject</span>
+          </nav>
+          <div class="gcse-kicker" id="subjectBoardsKicker">GCSE &gt; Subjects &gt; Subject</div>
+          <h1 id="subjectBoardsTitle">Choose an Exam Board</h1>
+          <p id="subjectBoardsDescription">Select an exam board for this GCSE subject.</p>
+          <div class="gcse-placeholder-message" id="subjectBoardsMessage"></div>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <div class="section-inner">
+          <div class="section-heading">
+            <h2>Available Exam Boards</h2>
+            <p id="subjectBoardsIntro">AQA is open now. Other boards are coming soon.</p>
+          </div>
+          <div class="board-subject-grid" id="subjectBoardsGrid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+         <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </div>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Disclaimer</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="aqaGcsePage" class="page">
+    <div class="topbar home-topbar">
+      <div class="topbar-left">
+        <button class="site-brand" type="button" onclick="showPage('homePage')" aria-label="Go to homepage">
+          <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </button>
+        
+      </div>
+      <nav class="home-nav" aria-label="AQA GCSE navigation">
+        <button type="button" onclick="openSearchResultsPage()">Search</button>
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button data-auth-button onclick="handleAuthButton()">Login</button>
+      </nav>
+    </div>
+
+    <main class="gcse-main">
+      <section class="gcse-hero">
+        <div class="gcse-hero-inner">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onclick="showPage('homePage')">Home</button>
+            <span>&gt;</span>
+            <button type="button" onclick="showPage('gcsePage')">GCSE</button>
+            <span>&gt;</span>
+            <span>AQA</span>
+          </nav>
+          <div class="gcse-kicker">GCSE &gt; AQA</div>
+          <h1>AQA GCSE Past Papers</h1>
+          <p>Browse AQA GCSE subjects and jump into paper collections as they are added.</p>
+        </div>
+      </section>
+
+      <section class="home-section" id="aqaSubjects">
+        <div class="section-inner">
+          <div class="section-heading">
+            <h2>AQA Subjects</h2>
+            <p>Select a subject to view AQA GCSE question papers, mark schemes, inserts, and examiner materials once available.</p>
+          </div>
+          <div class="subject-search">
+            <input type="search" id="aqaSubjectSearch" placeholder="Search AQA subjects..." aria-label="Search AQA subjects" oninput="prioritizeAqaSubjects()" />
+          </div>
+          <div class="board-subject-grid" id="aqaSubjectGrid">
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="biology science" data-order="0">
+              <h3>Biology</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('biology')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="business business studies enterprise finance marketing" data-order="1">
+              <h3>Business</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('business')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="chemistry science" data-order="2">
+              <h3>Chemistry</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('chemistry')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="combined science trilogy synergy" data-order="3">
+              <h3>Combined Science</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('combinedScience')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="computer science computing programming algorithms" data-order="4">
+              <h3>Computer Science</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('computerScience')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="design technology dt product design engineering materials" data-order="5">
+              <h3>Design and Technology</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('designTechnology')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="drama theatre performance" data-order="6">
+              <h3>Drama</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('drama')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="economics economy markets" data-order="7">
+              <h3>Economics</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('economics')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="english language english" data-order="8">
+              <h3>English Language</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('englishLanguage')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="english literature english" data-order="9">
+              <h3>English Literature</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('englishLiterature')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="food preparation nutrition cooking" data-order="10">
+              <h3>Food Preparation and Nutrition</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('foodPreparationNutrition')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="french languages mfl" data-order="11">
+              <h3>French</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('french')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="geography physical human fieldwork" data-order="12">
+              <h3>Geography</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('geography')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="german languages mfl" data-order="13">
+              <h3>German</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('german')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="history source period depth" data-order="14">
+              <h3>History</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('history')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="mathematics maths math" data-order="15">
+              <h3>Mathematics</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('maths')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="media studies television film advertising" data-order="16">
+              <h3>Media Studies</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('mediaStudies')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="music performance composition listening" data-order="17">
+              <h3>Music</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('music')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="physical education pe sport sports" data-order="18">
+              <h3>Physical Education</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('physicalEducation')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="physics science equations" data-order="19">
+              <h3>Physics</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('physics')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="religious studies religion ethics philosophy" data-order="20">
+              <h3>Religious Studies</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('religiousStudies')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="spanish languages mfl" data-order="21">
+              <h3>Spanish</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('spanish')">View Papers</button>
+            </article>
+            <article class="board-subject-card aqa-subject-card" data-subject-keywords="statistics maths data probability" data-order="22">
+              <h3>Statistics</h3>
+              <p class="paper-count">No papers added yet</p>
+              <button class="view-papers-button" type="button" onclick="openAqaSubjectPage('statistics')">View Papers</button>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+         <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </div>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Disclaimer</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="aqaSubjectPage" class="page">
+    <div class="topbar home-topbar">
+      <div class="topbar-left">
+        <button class="site-brand" type="button" onclick="showPage('homePage')" aria-label="Go to homepage">
+          <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </button>
+        
+      </div>
+      <nav class="home-nav" aria-label="AQA GCSE subject navigation">
+        <button type="button" onclick="openSearchResultsPage()">Search</button>
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button data-auth-button onclick="handleAuthButton()">Login</button>
+      </nav>
+    </div>
+
+    <main class="gcse-main">
+      <section class="gcse-hero">
+        <div class="gcse-hero-inner">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onclick="showPage('homePage')">Home</button>
+            <span>&gt;</span>
+            <button type="button" onclick="showPage('gcsePage')">GCSE</button>
+            <span>&gt;</span>
+            <button type="button" onclick="showPage('aqaGcsePage')">AQA</button>
+            <span>&gt;</span>
+            <span id="aqaSubjectBreadcrumb">Subject</span>
+          </nav>
+          <div class="gcse-kicker" id="aqaSubjectKicker">GCSE &gt; AQA &gt; Subject</div>
+          <h1 id="aqaSubjectTitle">AQA GCSE Subject Past Papers</h1>
+          <p id="aqaSubjectDescription">Choose a subject to view AQA GCSE paper data when files are added.</p>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <div class="section-inner">
+          <div class="section-heading">
+            <h2>Filter Papers</h2>
+            <p id="aqaSubjectFilterIntro">Filter AQA papers when files are added.</p>
+          </div>
+
+          <div class="filter-panel">
+            <div class="filter-grid">
+              <div class="filter-field">
+                <label for="subjectYearFilter">Year</label>
+                <select id="subjectYearFilter" onchange="updateAqaSubjectFilterMessage()"></select>
+              </div>
+              <div class="filter-field">
+                <label for="subjectPaperTypeFilter">Paper Type</label>
+                <select id="subjectPaperTypeFilter" onchange="updateAqaSubjectFilterMessage()"></select>
+              </div>
+              <div class="filter-field">
+                <label for="subjectTierFilter">Tier</label>
+                <select id="subjectTierFilter" onchange="updateAqaSubjectFilterMessage()"></select>
+              </div>
+              <div class="filter-field">
+                <label for="subjectSessionFilter">Session</label>
+                <select id="subjectSessionFilter" onchange="updateAqaSubjectFilterMessage()"></select>
+              </div>
+              <div class="filter-field">
+                <label for="subjectResourceFilter">Resource Type</label>
+                <select id="subjectResourceFilter" onchange="updateAqaSubjectFilterMessage()"></select>
+              </div>
+            </div>
+            <div class="filter-message" id="subjectFilterMessage"></div>
+          </div>
+
+          <div class="paper-group-list" id="aqaSubjectPaperGroups"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+         <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </div>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Disclaimer</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="paperDetailPage" class="page">
+    <div class="topbar home-topbar">
+      <div class="topbar-left">
+        <button class="site-brand" type="button" onclick="showPage('homePage')" aria-label="Go to homepage">
+          <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </button>
+        
+      </div>
+      <nav class="home-nav" aria-label="Paper detail navigation">
+        <button type="button" onclick="openSearchResultsPage()">Search</button>
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button data-auth-button onclick="handleAuthButton()">Login</button>
+      </nav>
+    </div>
+
+    <main class="gcse-main">
+      <section class="gcse-hero">
+        <div class="gcse-hero-inner">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onclick="showPage('homePage')">Home</button>
+            <span>&gt;</span>
+            <button type="button" onclick="showPage('gcsePage')">GCSE</button>
+            <span>&gt;</span>
+            <button type="button" onclick="showPage('aqaGcsePage')">AQA</button>
+            <span>&gt;</span>
+            <button type="button" onclick="showPage('aqaSubjectPage')" id="paperDetailSubjectCrumb">Subject</button>
+            <span>&gt;</span>
+            <span id="paperDetailPaperCrumb">Paper</span>
+          </nav>
+          <div class="gcse-kicker" id="paperDetailKicker">GCSE &gt; AQA &gt; Subject</div>
+          <h1 id="paperDetailTitle">Past Paper Detail</h1>
+          <p id="paperDetailDescription">Paper information and PDF actions will appear here when files are added.</p>
+          <div class="gcse-placeholder-message" id="paperDetailMessage"></div>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <div class="section-inner">
+          <div class="paper-detail-layout">
+            <article class="paper-detail-card">
+              <div class="section-heading">
+                <h2>Paper Information</h2>
+                <p>Metadata is ready for real file storage when the paper database is connected.</p>
+              </div>
+
+              <div class="metadata-grid" id="paperMetadataGrid"></div>
+
+              <div class="paper-action-row">
+                <button class="paper-action-button primary" type="button" onclick="handlePaperPdfAction('view')">View PDF</button>
+                <button class="paper-action-button secondary" type="button" onclick="handlePaperPdfAction('download')">Download PDF</button>
+              </div>
+            </article>
+
+            <aside class="related-card">
+              <h2>Related Resources</h2>
+              <div class="related-list" id="relatedResourceList"></div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+         <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </div>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Disclaimer</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="searchResultsPage" class="page">
+    <div class="topbar home-topbar">
+      <div class="topbar-left">
+        <button class="site-brand" type="button" onclick="showPage('homePage')" aria-label="Go to homepage">
+          <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </button>
+        
+      </div>
+      <nav class="home-nav" aria-label="Search navigation">
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button data-auth-button onclick="handleAuthButton()">Login</button>
+      </nav>
+    </div>
+
+    <main class="gcse-main">
+      <section class="search-page-header">
+        <div class="search-page-inner">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onclick="showPage('homePage')">Home</button>
+            <span>&gt;</span>
+            <span>Search</span>
+          </nav>
+          <h1>Search Past Papers</h1>
+          <p>Search past papers by subject, exam board, year, or paper type once papers are added.</p>
+          <form class="search-results-form" onsubmit="event.preventDefault(); runSearchResultsFromPage();">
+            <input id="searchResultsInput" type="search" placeholder="Search by subject, board, year, or paper..." aria-label="Search past papers" />
+            <button type="submit">Search</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="home-section">
+        <div class="section-inner">
+          <div class="search-layout">
+            <aside class="search-filter-panel">
+              <h2>Filters</h2>
+              <div class="search-filter-field">
+                <label for="searchQualificationFilter">Qualification</label>
+                <select id="searchQualificationFilter" onchange="renderSearchResults()"></select>
+              </div>
+              <div class="search-filter-field">
+                <label for="searchExamBoardFilter">Exam Board</label>
+                <select id="searchExamBoardFilter" onchange="renderSearchResults()"></select>
+              </div>
+              <div class="search-filter-field">
+                <label for="searchSubjectFilter">Subject</label>
+                <select id="searchSubjectFilter" onchange="renderSearchResults()"></select>
+              </div>
+              <div class="search-filter-field">
+                <label for="searchYearFilter">Year</label>
+                <select id="searchYearFilter" onchange="renderSearchResults()"></select>
+              </div>
+              <div class="search-filter-field">
+                <label for="searchResourceTypeFilter">Resource Type</label>
+                <select id="searchResourceTypeFilter" onchange="renderSearchResults()"></select>
+              </div>
+            </aside>
+
+            <div>
+              <div class="search-results-summary" id="searchResultsSummary"></div>
+              <div class="search-results-list" id="searchResultsList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+         <img src="studyresource-logo-fixed.png" alt="StudyResource" />
+        </div>
+        <div class="footer-links">
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+          <a href="#">Disclaimer</a>
+          <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="settingsPage" class="page">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button onclick="showPage('homePage')">Back</button>
+      </div>
+    </div>
+
+    <div class="settings-container">
+      <div class="settings-title">Settings</div>
+      <div class="settings-subtitle" id="settingsSubtitle">Update your username, password, and appearance for this browser.</div>
+
+      <div class="settings-panel">
+        <h2>Appearance</h2>
+        <label for="themeSelect">Theme</label>
+        <select id="themeSelect" onchange="setThemePreference(this.value)">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <div class="setting-message" id="themeMessage"></div>
+      </div>
+
+      <div class="settings-panel" data-account-setting>
+        <h2>Username</h2>
+        <div class="settings-detail">Email: <span id="settingsEmail"></span></div>
+
+        <label for="settingsUsername">Username</label>
+        <input type="text" id="settingsUsername" placeholder="Enter username" />
+
+        <button onclick="saveUsernameSetting()">Save Username</button>
+        <div class="setting-message" id="usernameMessage"></div>
+      </div>
+
+      <div class="settings-panel" data-account-setting>
+        <h2>Password</h2>
+
+        <label for="settingsCurrentPassword">Current Password</label>
+        <div class="password-row">
+          <input type="password" id="settingsCurrentPassword" placeholder="Enter current password" />
+          <button
+            type="button"
+            class="password-toggle"
+            aria-label="Show password"
+            onmousedown="revealPassword('settingsCurrentPassword', this)"
+            onmouseup="concealPassword('settingsCurrentPassword', this)"
+            onmouseleave="concealPassword('settingsCurrentPassword', this)"
+            ontouchstart="revealPassword('settingsCurrentPassword', this)"
+            ontouchend="concealPassword('settingsCurrentPassword', this)"
+            ontouchcancel="concealPassword('settingsCurrentPassword', this)"
+          >
+            <span class="icon-eye-closed"></span>
+          </button>
+        </div>
+
+        <label for="settingsNewPassword">New Password</label>
+        <div class="password-row">
+          <input type="password" id="settingsNewPassword" placeholder="Create new password" />
+          <button
+            type="button"
+            class="password-toggle"
+            aria-label="Show password"
+            onmousedown="revealPassword('settingsNewPassword', this)"
+            onmouseup="concealPassword('settingsNewPassword', this)"
+            onmouseleave="concealPassword('settingsNewPassword', this)"
+            ontouchstart="revealPassword('settingsNewPassword', this)"
+            ontouchend="concealPassword('settingsNewPassword', this)"
+            ontouchcancel="concealPassword('settingsNewPassword', this)"
+          >
+            <span class="icon-eye-closed"></span>
+          </button>
+        </div>
+
+        <label for="settingsConfirmPassword">Confirm New Password</label>
+        <div class="password-row">
+          <input type="password" id="settingsConfirmPassword" placeholder="Confirm new password" />
+          <button
+            type="button"
+            class="password-toggle"
+            aria-label="Show password"
+            onmousedown="revealPassword('settingsConfirmPassword', this)"
+            onmouseup="concealPassword('settingsConfirmPassword', this)"
+            onmouseleave="concealPassword('settingsConfirmPassword', this)"
+            ontouchstart="revealPassword('settingsConfirmPassword', this)"
+            ontouchend="concealPassword('settingsConfirmPassword', this)"
+            ontouchcancel="concealPassword('settingsConfirmPassword', this)"
+          >
+            <span class="icon-eye-closed"></span>
+          </button>
+        </div>
+
+        <button onclick="changePasswordSetting()">Change Password</button>
+        <div class="setting-message" id="passwordMessage"></div>
+      </div>
+
+      <div class="demo-note" data-auth-only>
+        Account profiles, roles, and sign-in are managed with Firebase Auth and Firestore.
+      </div>
+
+      <button class="settings-logout-button danger-button" data-auth-only onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div id="adminPage" class="page">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button onclick="showPage('homePage')">Back</button>
+      </div>
+      <div class="topbar-right">
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+      </div>
+    </div>
+
+    <div class="admin-container">
+      <div class="admin-title">Admin Panel</div>
+      <div class="admin-subtitle">
+        Manage registered users, review their email, last sign-in IP, and control admin access.
+      </div>
+      <div class="admin-message" id="adminMessage"></div>
+
+      <div class="admin-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Last Sign-in IP</th>
+              <th>Last Login</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminUserTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="admin-note">
+        User profiles and roles are loaded from Firestore. Deleting a profile here does not delete the Firebase Auth account.
+      </div>
+    </div>
+  </div>
+
+  <div id="workPage" class="page">
+    <div class="work-topbar">
+      <button type="button" onclick="showPage('homePage')">Back</button>
+      <div class="topbar-right">
+        <button type="button" data-settings-button onclick="openSettingsPage()">Settings</button>
+        <button type="button" data-auth-button onclick="handleAuthButton()">Login</button>
+      </div>
+    </div>
+    <div class="work-content"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_CURRENT_USER = 'currentUser';
+    const STORAGE_KEY_THEME = 'themePreference';
+
+    const EMAILJS_CONFIG = {
+      enabled: true,
+      publicKey: '6FkiH65Mu_YkJRxqi',
+      serviceId: 'service_m1mifto',
+      notificationTemplateId: 'template_czqwdwa'
+    };
+
+    const DEFAULT_ADMIN = {
+      email: 'mohitmarraati@gmail.com',
+      username: 'Mohit Marraati'
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showAdminMessage(message, type = 'success') {
+      const box = document.getElementById('adminMessage');
+      box.textContent = message;
+      box.className = 'admin-message show ' + type;
+    }
+
+    function clearAdminMessage() {
+      const box = document.getElementById('adminMessage');
+      box.textContent = '';
+      box.className = 'admin-message';
+    }
+
+    function getCurrentUser() {
+      return JSON.parse(sessionStorage.getItem(STORAGE_KEY_CURRENT_USER) || 'null');
+    }
+
+    function saveCurrentUser(user) {
+      sessionStorage.setItem(STORAGE_KEY_CURRENT_USER, JSON.stringify(user));
+      localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+    }
+
+    function clearCurrentUser() {
+      sessionStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+      localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+    }
+
+    function updateAdminButtonVisibility() {
+      const currentUser = getCurrentUser();
+      const adminButton = document.getElementById('adminButton');
+      if (adminButton) {
+        adminButton.style.display = currentUser && currentUser.isAdmin ? 'inline-block' : 'none';
+      }
+
+      document.querySelectorAll('[data-auth-button]').forEach(button => {
+        button.textContent = 'Login';
+        button.style.display = currentUser ? 'none' : 'inline-flex';
+      });
+
+      document.querySelectorAll('[data-settings-button]').forEach(button => {
+        button.style.display = 'inline-flex';
+      });
+    }
+
+    function handleAuthButton() {
+      if (getCurrentUser()) {
+        openSettingsPage();
+        return;
+      }
+
+      showPage('loginPage');
+    }
+
+
+
+
+    const GCSE_SUBJECT_HUB_DATA = {
+      maths: {
+        name: 'Maths',
+        description: 'Higher, foundation, calculator, and non-calculator GCSE paper routes.'
+      },
+      biology: {
+        name: 'Biology',
+        description: 'Separate science biology papers, mark schemes, and reports.'
+      },
+      business: {
+        name: 'Business',
+        description: 'Business papers, finance, operations, marketing, and exam practice routes.'
+      },
+      chemistry: {
+        name: 'Chemistry',
+        description: 'Chemistry question papers, mark schemes, and examiner reports.'
+      },
+      combinedScience: {
+        name: 'Combined Science',
+        description: 'Trilogy, synergy, higher, and foundation combined science routes.'
+      },
+      computerScience: {
+        name: 'Computer Science',
+        description: 'Programming, algorithms, computer systems, and theory paper routes.'
+      },
+      designTechnology: {
+        name: 'Design and Technology',
+        description: 'Design, materials, product development, and technology paper routes.'
+      },
+      drama: {
+        name: 'Drama',
+        description: 'Drama performance, theatre, and written paper routes.'
+      },
+      economics: {
+        name: 'Economics',
+        description: 'Economics paper routes covering markets, policy, and economic decisions.'
+      },
+      englishLanguage: {
+        name: 'English Language',
+        description: 'Reading, writing, inserts, and mark scheme routes.'
+      },
+      englishLiterature: {
+        name: 'English Literature',
+        description: 'Drama, poetry, prose, and unseen extract paper routes.'
+      },
+      foodPreparationNutrition: {
+        name: 'Food Preparation and Nutrition',
+        description: 'Food preparation, nutrition, and written exam paper routes.'
+      },
+      french: {
+        name: 'French',
+        description: 'French listening, speaking, reading, and writing paper routes.'
+      },
+      geography: {
+        name: 'Geography',
+        description: 'Physical, human, fieldwork, and geographical skills paper routes.'
+      },
+      german: {
+        name: 'German',
+        description: 'German listening, speaking, reading, and writing paper routes.'
+      },
+      history: {
+        name: 'History',
+        description: 'Period studies, depth studies, and source paper routes.'
+      },
+      mediaStudies: {
+        name: 'Media Studies',
+        description: 'Media Studies paper routes covering analysis, industries, and audiences.'
+      },
+      music: {
+        name: 'Music',
+        description: 'Music listening, composition, and performance paper routes.'
+      },
+      physicalEducation: {
+        name: 'Physical Education',
+        description: 'Physical Education paper routes covering theory, sport, and performance.'
+      },
+      physics: {
+        name: 'Physics',
+        description: 'Physics papers, equations, and mark scheme routes.'
+      },
+      religiousStudies: {
+        name: 'Religious Studies',
+        description: 'Beliefs, practices, themes, ethics, and philosophy paper routes.'
+      },
+      spanish: {
+        name: 'Spanish',
+        description: 'Spanish listening, speaking, reading, and writing paper routes.'
+      },
+      statistics: {
+        name: 'Statistics',
+        description: 'Statistics paper routes covering data, probability, and interpretation.'
+      },
+      businessStudies: {
+        name: 'Business Studies',
+        description: 'Business activity, operations, finance, marketing, and exam practice routes.'
+      }
+    };
+
+    const EMPTY_AQA_FILTERS = {
+      years: [],
+      paperTypes: [],
+      tiers: [],
+      sessions: [],
+      resourceTypes: []
+    };
+
+    const AQA_SUBJECT_DATA = {
+      biology: {
+        name: 'Biology',
+        title: 'AQA GCSE Biology Past Papers',
+        description: 'Browse AQA GCSE Biology question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      business: {
+        name: 'Business',
+        title: 'AQA GCSE Business Past Papers',
+        description: 'Browse AQA GCSE Business question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      chemistry: {
+        name: 'Chemistry',
+        title: 'AQA GCSE Chemistry Past Papers',
+        description: 'Browse AQA GCSE Chemistry question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      combinedScience: {
+        name: 'Combined Science',
+        title: 'AQA GCSE Combined Science Past Papers',
+        description: 'Browse AQA GCSE Combined Science question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      computerScience: {
+        name: 'Computer Science',
+        title: 'AQA GCSE Computer Science Past Papers',
+        description: 'Browse AQA GCSE Computer Science question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      designTechnology: {
+        name: 'Design and Technology',
+        title: 'AQA GCSE Design and Technology Past Papers',
+        description: 'Browse AQA GCSE Design and Technology question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      drama: {
+        name: 'Drama',
+        title: 'AQA GCSE Drama Past Papers',
+        description: 'Browse AQA GCSE Drama question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      economics: {
+        name: 'Economics',
+        title: 'AQA GCSE Economics Past Papers',
+        description: 'Browse AQA GCSE Economics question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      englishLanguage: {
+        name: 'English Language',
+        title: 'AQA GCSE English Language Past Papers',
+        description: 'Browse AQA GCSE English Language question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      englishLiterature: {
+        name: 'English Literature',
+        title: 'AQA GCSE English Literature Past Papers',
+        description: 'Browse AQA GCSE English Literature question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      foodPreparationNutrition: {
+        name: 'Food Preparation and Nutrition',
+        title: 'AQA GCSE Food Preparation and Nutrition Past Papers',
+        description: 'Browse AQA GCSE Food Preparation and Nutrition question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      french: {
+        name: 'French',
+        title: 'AQA GCSE French Past Papers',
+        description: 'Browse AQA GCSE French question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      geography: {
+        name: 'Geography',
+        title: 'AQA GCSE Geography Past Papers',
+        description: 'Browse AQA GCSE Geography question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      german: {
+        name: 'German',
+        title: 'AQA GCSE German Past Papers',
+        description: 'Browse AQA GCSE German question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      history: {
+        name: 'History',
+        title: 'AQA GCSE History Past Papers',
+        description: 'Browse AQA GCSE History question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      maths: {
+        name: 'Mathematics',
+        title: 'AQA GCSE Mathematics Past Papers',
+        description: 'Browse AQA GCSE Mathematics question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      mediaStudies: {
+        name: 'Media Studies',
+        title: 'AQA GCSE Media Studies Past Papers',
+        description: 'Browse AQA GCSE Media Studies question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      music: {
+        name: 'Music',
+        title: 'AQA GCSE Music Past Papers',
+        description: 'Browse AQA GCSE Music question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      physicalEducation: {
+        name: 'Physical Education',
+        title: 'AQA GCSE Physical Education Past Papers',
+        description: 'Browse AQA GCSE Physical Education question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      physics: {
+        name: 'Physics',
+        title: 'AQA GCSE Physics Past Papers',
+        description: 'Browse AQA GCSE Physics question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      religiousStudies: {
+        name: 'Religious Studies',
+        title: 'AQA GCSE Religious Studies Past Papers',
+        description: 'Browse AQA GCSE Religious Studies question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      spanish: {
+        name: 'Spanish',
+        title: 'AQA GCSE Spanish Past Papers',
+        description: 'Browse AQA GCSE Spanish question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      },
+      statistics: {
+        name: 'Statistics',
+        title: 'AQA GCSE Statistics Past Papers',
+        description: 'Browse AQA GCSE Statistics question papers, mark schemes, inserts, and examiner materials when they are added.',
+        filterOptions: EMPTY_AQA_FILTERS,
+        groups: []
+      }
+    };
+
+    let currentAqaSubjectKey = 'maths';
+    let currentSubjectBoardsKey = 'maths';
+    let currentPaperDetail = null;
+    let currentSearchQuery = '';
+    let isRenderingRoute = false;
+    let isCreatingFirebaseAccount = false;
+
+    const SEARCH_RESULTS_DATA = [];
+
+    function slugifyRoutePart(value) {
+      return String(value || '')
+        .trim()
+        .toLowerCase()
+        .replace(/&/g, 'and')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+    }
+
+    function getSubjectSlug(subjectKey) {
+      const subjectData = GCSE_SUBJECT_HUB_DATA[subjectKey];
+      return subjectData
+        ? slugifyRoutePart(subjectData.name)
+        : slugifyRoutePart(subjectKey);
+    }
+
+    function getSubjectKeyFromSlug(subjectSlug) {
+      const normalizedSlug = normalizeRoutePath(subjectSlug || '').replace(/^\//, '');
+      const knownKeys = [...new Set([
+        ...Object.keys(GCSE_SUBJECT_HUB_DATA),
+        ...Object.keys(AQA_SUBJECT_DATA)
+      ])];
+
+      return knownKeys.find(subjectKey => {
+        const hubData = GCSE_SUBJECT_HUB_DATA[subjectKey];
+        const aqaData = AQA_SUBJECT_DATA[subjectKey];
+        return (
+          getSubjectSlug(subjectKey) === normalizedSlug ||
+          (hubData && slugifyRoutePart(hubData.name) === normalizedSlug) ||
+          (aqaData && slugifyRoutePart(aqaData.name) === normalizedSlug)
+        );
+      });
+    }
+
+    function buildSearchPath(query = '') {
+      const trimmedQuery = String(query || '').trim();
+      return trimmedQuery ? `/search?q=${encodeURIComponent(trimmedQuery)}` : '/search';
+    }
+
+    function buildSubjectBoardsPath(subjectKey) {
+      return `/gcse/subjects/${getSubjectSlug(subjectKey)}`;
+    }
+
+    function buildAqaSubjectPath(subjectKey) {
+      return `/gcse/aqa/${getSubjectSlug(subjectKey)}`;
+    }
+
+    function buildPaperSlug(seriesTitle, paperName) {
+      const series = parseSeriesTitle(seriesTitle);
+      return slugifyRoutePart(`${series.year} ${series.session} ${paperName}`);
+    }
+
+    function buildPaperDetailPath(detail) {
+      const paperPath = `/gcse/aqa/${getSubjectSlug(detail.subjectKey)}/${buildPaperSlug(detail.seriesTitle, detail.paperName)}`;
+      const resourceSlug = slugifyRoutePart(detail.resourceType);
+      return resourceSlug && resourceSlug !== 'question-paper'
+        ? `${paperPath}?resource=${resourceSlug}`
+        : paperPath;
+    }
+
+    function getResourceTypeFromSlug(resourceSlug, fallback = 'Question Paper') {
+      if (!resourceSlug) return fallback;
+
+      const knownResourceTypes = [
+        'Question Paper',
+        'Mark Scheme',
+        'Examiner Report',
+        'Insert'
+      ];
+
+      return knownResourceTypes.find(resourceType => (
+        slugifyRoutePart(resourceType) === resourceSlug
+      )) || fallback;
+    }
+
+    function getRouteStateFromLocation() {
+      const cleanRoutesEnabled = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+      if (!cleanRoutesEnabled) {
+        const hashValue = window.location.hash.startsWith('#/')
+          ? window.location.hash.slice(1)
+          : '/';
+        const [hashPath, hashSearch = ''] = hashValue.split('?');
+        return {
+          path: normalizeRoutePath(hashPath),
+          params: new URLSearchParams(hashSearch)
+        };
+      }
+
+      return {
+        path: normalizeRoutePath(window.location.pathname),
+        params: new URLSearchParams(window.location.search)
+      };
+    }
+
+    function normalizeRoutePath(path) {
+      const cleanedPath = String(path || '/').replace(/\/{2,}/g, '/');
+      if (cleanedPath === '/index.html') return '/';
+      if (cleanedPath.length > 1 && cleanedPath.endsWith('/')) {
+        return cleanedPath.slice(0, -1);
+      }
+      return cleanedPath || '/';
+    }
+
+    function buildBrowserUrl(path) {
+      const normalizedPath = normalizeRoutePath(path);
+      const cleanRoutesEnabled = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      return cleanRoutesEnabled ? normalizedPath : `#${normalizedPath}`;
+    }
+
+    function updateBrowserRoute(path, replace = false) {
+      const [nextPath, nextSearch = ''] = String(path || '/').split('?');
+      const currentRoute = getRouteStateFromLocation();
+      const nextParams = new URLSearchParams(nextSearch);
+      if (
+        currentRoute.path === normalizeRoutePath(nextPath) &&
+        currentRoute.params.toString() === nextParams.toString()
+      ) {
+        return;
+      }
+
+      const nextUrl = buildBrowserUrl(path);
+
+      if (replace) {
+        window.history.replaceState({}, '', nextUrl);
+        return;
+      }
+
+      window.history.pushState({}, '', nextUrl);
+    }
+
+    function navigateTo(path, options = {}) {
+      updateBrowserRoute(path, Boolean(options.replace));
+      handleCurrentRoute();
+    }
+
+    function openPageSection(pageId, sectionId) {
+      showPage(pageId);
+      const section = document.getElementById(sectionId);
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+
+    function getPageRoute(pageId) {
+      const staticRoutes = {
+        homePage: '/',
+        loginPage: '/login',
+        registerPage: '/register',
+        forgotPasswordPage: '/forgot-password',
+        gcsePage: '/gcse',
+        gcseSubjectsHubPage: '/gcse/subjects',
+        subjectBoardsPage: buildSubjectBoardsPath(currentSubjectBoardsKey),
+        aqaGcsePage: '/gcse/aqa',
+        aqaSubjectPage: buildAqaSubjectPath(currentAqaSubjectKey),
+        searchResultsPage: buildSearchPath(currentSearchQuery),
+        settingsPage: '/settings',
+        adminPage: '/admin',
+        workPage: '/work'
+      };
+
+      if (pageId === 'paperDetailPage' && currentPaperDetail) {
+        return buildPaperDetailPath(currentPaperDetail);
+      }
+
+      return staticRoutes[pageId] || '/';
+    }
+
+    function findPaperDetailForRoute(subjectKey, paperSlug, resourceSlug) {
+      const subjectData = AQA_SUBJECT_DATA[subjectKey];
+      if (!subjectData) return null;
+
+      for (const group of subjectData.groups) {
+        for (const paper of group.papers) {
+          if (buildPaperSlug(group.title, paper.name) === paperSlug) {
+            return buildPaperDetail(
+              subjectKey,
+              group.title,
+              paper.name,
+              getResourceTypeFromSlug(resourceSlug, paper.resources[0] || 'Question Paper')
+            );
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function showBoardPlaceholderRoute() {
+      showPage('gcsePage');
+      updateBrowserRoute('/gcse', true);
+    }
+
+    function handleCurrentRoute() {
+      const route = getRouteStateFromLocation();
+      const parts = route.path.split('/').filter(Boolean);
+
+      isRenderingRoute = true;
+
+      try {
+        if (route.path === '/') {
+          showPage('homePage');
+          return;
+        }
+
+        if (route.path === '/login') {
+          showPage('loginPage');
+          return;
+        }
+
+        if (route.path === '/register') {
+          showPage('registerPage');
+          return;
+        }
+
+        if (route.path === '/forgot-password') {
+          showPage('forgotPasswordPage');
+          return;
+        }
+
+        if (route.path === '/settings') {
+          showPage('settingsPage');
+          return;
+        }
+
+        if (route.path === '/admin') {
+          const currentUser = getCurrentUser();
+          if (currentUser && currentUser.isAdmin) {
+            showPage('adminPage');
+            renderAdminTable();
+          } else {
+            showPage('homePage');
+            updateBrowserRoute('/', true);
+          }
+          return;
+        }
+
+        if (route.path === '/work') {
+          showPage('workPage');
+          return;
+        }
+
+        if (route.path === '/search') {
+          openSearchResultsPage(route.params.get('q') || '');
+          return;
+        }
+
+        if (route.path === '/gcse') {
+          showPage('gcsePage');
+          return;
+        }
+
+        if (route.path === '/gcse/subjects') {
+          showPage('gcseSubjectsHubPage');
+          return;
+        }
+
+        if (parts[0] === 'gcse' && parts[1] === 'subjects' && parts[2]) {
+          const subjectKey = getSubjectKeyFromSlug(parts[2]);
+          if (subjectKey) {
+            renderSubjectBoardsPage(subjectKey);
+            showPage('subjectBoardsPage');
+          } else {
+            showPage('gcseSubjectsHubPage');
+          }
+          return;
+        }
+
+        if (route.path === '/gcse/aqa') {
+          showPage('aqaGcsePage');
+          return;
+        }
+
+        if (parts[0] === 'gcse' && parts[1] === 'aqa' && parts[2]) {
+          const subjectKey = getSubjectKeyFromSlug(parts[2]);
+          if (!subjectKey || !AQA_SUBJECT_DATA[subjectKey]) {
+            showPage('aqaGcsePage');
+            return;
+          }
+
+          if (parts[3]) {
+            const detail = findPaperDetailForRoute(
+              subjectKey,
+              parts[3],
+              route.params.get('resource')
+            );
+
+            if (detail) {
+              renderAqaSubjectPage(detail.subjectKey);
+              renderPaperDetailPage(detail);
+              showPage('paperDetailPage');
+            } else {
+              renderAqaSubjectPage(subjectKey);
+              showPage('aqaSubjectPage');
+              renderAqaSubjectPaperGroups(AQA_SUBJECT_DATA[subjectKey]);
+            }
+            return;
+          }
+
+          renderAqaSubjectPage(subjectKey);
+          showPage('aqaSubjectPage');
+          return;
+        }
+
+        if (parts[0] === 'gcse' && parts[1]) {
+          showBoardPlaceholderRoute(parts[1], parts[2]);
+          return;
+        }
+
+        showPage('homePage');
+        updateBrowserRoute('/', true);
+      } finally {
+        isRenderingRoute = false;
+      }
+    }
+
+    function openGcseSubjectsHubPage() {
+      navigateTo('/gcse/subjects');
+    }
+
+    function openGcseBoardPage(boardName) {
+      const boardSlug = slugifyRoutePart(boardName);
+      if (boardSlug !== 'aqa') {
+        return;
+      }
+
+      showPage('aqaGcsePage');
+    }
+
+    function getGcseSubjectHubData(subjectKey) {
+      return GCSE_SUBJECT_HUB_DATA[subjectKey] || GCSE_SUBJECT_HUB_DATA.maths;
+    }
+
+    function renderSubjectBoardCard(subjectKey, boardName, subjectData) {
+      const isOpenBoard = boardName === 'AQA' && AQA_SUBJECT_DATA[subjectKey];
+      const card = document.createElement('article');
+      card.className = isOpenBoard ? 'board-subject-card' : 'board-subject-card is-static-card';
+
+      const title = document.createElement('h3');
+      title.textContent = `${boardName} ${subjectData.name}`;
+      card.appendChild(title);
+
+      const copy = document.createElement('p');
+      copy.className = 'paper-count';
+      copy.textContent = isOpenBoard ? 'Open AQA' : 'Coming soon';
+      card.appendChild(copy);
+
+      if (isOpenBoard) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'view-papers-button';
+        button.textContent = 'View Papers';
+        button.addEventListener('click', () => {
+          handleSubjectBoardChoice(subjectKey, boardName);
+        });
+        card.appendChild(button);
+      }
+
+      return card;
+    }
+
+    function renderSubjectBoardsPage(subjectKey) {
+      const hasSubject = Boolean(GCSE_SUBJECT_HUB_DATA[subjectKey]);
+      const normalizedSubjectKey = hasSubject ? subjectKey : 'maths';
+      const subjectData = getGcseSubjectHubData(normalizedSubjectKey);
+      const boardNames = ['AQA', 'Edexcel', 'OCR', 'WJEC', 'Eduqas', 'CCEA'];
+      const grid = document.getElementById('subjectBoardsGrid');
+      currentSubjectBoardsKey = normalizedSubjectKey;
+
+      document.getElementById('subjectBoardsBreadcrumb').textContent = subjectData.name;
+      document.getElementById('subjectBoardsKicker').textContent = `GCSE > Subjects > ${subjectData.name}`;
+      document.getElementById('subjectBoardsTitle').textContent = `${subjectData.name} Exam Boards`;
+      document.getElementById('subjectBoardsDescription').textContent = subjectData.description;
+      document.getElementById('subjectBoardsIntro').textContent = `AQA is open for GCSE ${subjectData.name}. Other boards are coming soon.`;
+      document.getElementById('subjectBoardsMessage').textContent = '';
+
+      if (!grid) return;
+      grid.innerHTML = '';
+      boardNames.forEach(boardName => {
+        grid.appendChild(renderSubjectBoardCard(normalizedSubjectKey, boardName, subjectData));
+      });
+    }
+
+    function openSubjectBoardsPage(subjectKey) {
+      renderSubjectBoardsPage(subjectKey);
+      showPage('subjectBoardsPage');
+    }
+
+    function handleSubjectBoardChoice(subjectKey, boardName) {
+      if (boardName === 'AQA' && AQA_SUBJECT_DATA[subjectKey]) {
+        openAqaSubjectPage(subjectKey);
+      }
+    }
+
+    function populateSelect(selectId, defaultLabel, values) {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+
+      select.innerHTML = '';
+      [defaultLabel, ...values].forEach(value => {
+        const option = document.createElement('option');
+        option.textContent = value;
+        option.value = value;
+        select.appendChild(option);
+      });
+    }
+
+    function uniqueSorted(values) {
+      return [...new Set(values)].sort((a, b) => String(a).localeCompare(String(b)));
+    }
+
+    function populateSearchFilters() {
+      populateSelect('searchQualificationFilter', 'All qualifications', uniqueSorted(SEARCH_RESULTS_DATA.map(result => result.qualification)));
+      populateSelect('searchExamBoardFilter', 'All exam boards', uniqueSorted(SEARCH_RESULTS_DATA.map(result => result.examBoard)));
+      populateSelect('searchSubjectFilter', 'All subjects', uniqueSorted(SEARCH_RESULTS_DATA.map(result => result.subject)));
+      populateSelect('searchYearFilter', 'All years', uniqueSorted(SEARCH_RESULTS_DATA.map(result => result.year)));
+      populateSelect('searchResourceTypeFilter', 'All resource types', uniqueSorted(SEARCH_RESULTS_DATA.map(result => result.resourceType)));
+    }
+
+    function getSearchResultTitle(result) {
+      return `${result.examBoard} ${result.qualification} ${result.subject} ${result.session} ${result.year} ${result.paperName} ${result.resourceType}`;
+    }
+
+    function resultMatchesQuery(result, query) {
+      if (!query) return true;
+
+      const searchable = [
+        getSearchResultTitle(result),
+        result.qualification,
+        result.examBoard,
+        result.subject,
+        result.year,
+        result.session,
+        result.paperName,
+        result.resourceType
+      ].join(' ').toLowerCase();
+
+      return searchable.includes(query.toLowerCase());
+    }
+
+    function filterMatches(selectId, defaultLabel, value) {
+      const selectedValue = document.getElementById(selectId)?.value || defaultLabel;
+      return selectedValue === defaultLabel || selectedValue === value;
+    }
+
+    function getFilteredSearchResults() {
+      return SEARCH_RESULTS_DATA.filter(result => (
+        resultMatchesQuery(result, currentSearchQuery) &&
+        filterMatches('searchQualificationFilter', 'All qualifications', result.qualification) &&
+        filterMatches('searchExamBoardFilter', 'All exam boards', result.examBoard) &&
+        filterMatches('searchSubjectFilter', 'All subjects', result.subject) &&
+        filterMatches('searchYearFilter', 'All years', result.year) &&
+        filterMatches('searchResourceTypeFilter', 'All resource types', result.resourceType)
+      ));
+    }
+
+    function renderSearchResultCard(result) {
+      const card = document.createElement('article');
+      card.className = 'search-result-card';
+
+      const title = document.createElement('h3');
+      title.textContent = getSearchResultTitle(result);
+      card.appendChild(title);
+
+      const meta = document.createElement('div');
+      meta.className = 'search-result-meta';
+      [
+        result.qualification,
+        result.examBoard,
+        result.subject,
+        result.year,
+        result.session,
+        result.resourceType
+      ].forEach(value => {
+        const item = document.createElement('span');
+        item.textContent = value;
+        meta.appendChild(item);
+      });
+      card.appendChild(meta);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Open Paper';
+      button.addEventListener('click', () => {
+        openPaperDetailPage(result.subjectKey, `${result.session} ${result.year}`, result.paperName, result.resourceType);
+      });
+      card.appendChild(button);
+
+      return card;
+    }
+
+    function renderSearchResults() {
+      const list = document.getElementById('searchResultsList');
+      const summary = document.getElementById('searchResultsSummary');
+      if (!list || !summary) return;
+
+      const results = getFilteredSearchResults();
+      list.innerHTML = '';
+
+      summary.textContent = currentSearchQuery
+        ? `No papers added yet for "${currentSearchQuery}".`
+        : 'No papers added yet.';
+
+      if (results.length === 0) {
+        const emptyCard = document.createElement('article');
+        emptyCard.className = 'search-result-card';
+        const heading = document.createElement('h3');
+        heading.textContent = 'No past papers added yet';
+        const copy = document.createElement('p');
+        copy.textContent = 'Once real past papers are added, matching results will appear here.';
+        emptyCard.appendChild(heading);
+        emptyCard.appendChild(copy);
+        list.appendChild(emptyCard);
+        return;
+      }
+
+      results.forEach(result => {
+        list.appendChild(renderSearchResultCard(result));
+      });
+    }
+
+    function openSearchResultsPage(query = '') {
+      currentSearchQuery = String(query || '').trim();
+      const input = document.getElementById('searchResultsInput');
+      if (input) input.value = currentSearchQuery;
+
+      populateSearchFilters();
+      renderSearchResults();
+      showPage('searchResultsPage');
+    }
+
+    function runSearchResultsFromPage() {
+      const input = document.getElementById('searchResultsInput');
+      currentSearchQuery = input ? input.value.trim() : '';
+      renderSearchResults();
+      if (!isRenderingRoute) {
+        updateBrowserRoute(buildSearchPath(currentSearchQuery));
+      }
+    }
+
+    function renderAqaSubjectFilters(subjectData) {
+      populateSelect('subjectYearFilter', 'All years', subjectData.filterOptions.years);
+      populateSelect('subjectPaperTypeFilter', 'All paper types', subjectData.filterOptions.paperTypes);
+      populateSelect('subjectTierFilter', 'All tiers', subjectData.filterOptions.tiers);
+      populateSelect('subjectSessionFilter', 'All sessions', subjectData.filterOptions.sessions);
+      populateSelect('subjectResourceFilter', 'All resources', subjectData.filterOptions.resourceTypes);
+
+      const message = document.getElementById('subjectFilterMessage');
+      if (message) message.textContent = '';
+    }
+
+    function renderAqaSubjectPaperGroups(subjectData) {
+      const container = document.getElementById('aqaSubjectPaperGroups');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (!subjectData.groups.length) {
+        const emptyState = document.createElement('article');
+        emptyState.className = 'paper-group empty-paper-state';
+        const heading = document.createElement('h3');
+        heading.textContent = 'No papers added yet';
+        const copy = document.createElement('p');
+        copy.textContent = `${subjectData.name} papers will appear here when they are added.`;
+        emptyState.appendChild(heading);
+        emptyState.appendChild(copy);
+        container.appendChild(emptyState);
+        return;
+      }
+
+      subjectData.groups.forEach(group => {
+        const article = document.createElement('article');
+        article.className = 'paper-group';
+
+        const header = document.createElement('div');
+        header.className = 'paper-group-header';
+        const heading = document.createElement('h3');
+        heading.textContent = group.title;
+        header.appendChild(heading);
+        article.appendChild(header);
+
+        group.papers.forEach(paper => {
+          const row = document.createElement('div');
+          row.className = 'subject-paper-row';
+
+          const title = document.createElement('div');
+          title.className = 'subject-paper-title';
+          title.textContent = paper.name;
+          row.appendChild(title);
+
+          const resources = document.createElement('div');
+          resources.className = 'paper-resource-links';
+
+          paper.resources.forEach(resourceType => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = resourceType;
+            button.addEventListener('click', () => {
+              openPaperDetailPage(currentAqaSubjectKey, group.title, paper.name, resourceType);
+            });
+            resources.appendChild(button);
+          });
+
+          row.appendChild(resources);
+          article.appendChild(row);
+        });
+
+        container.appendChild(article);
+      });
+    }
+    function renderAqaSubjectPage(subjectKey) {
+      const subjectData = AQA_SUBJECT_DATA[subjectKey] || AQA_SUBJECT_DATA.maths;
+      currentAqaSubjectKey = AQA_SUBJECT_DATA[subjectKey] ? subjectKey : 'maths';
+
+      document.getElementById('aqaSubjectBreadcrumb').textContent = subjectData.name;
+      document.getElementById('aqaSubjectKicker').textContent = `GCSE > AQA > ${subjectData.name}`;
+      document.getElementById('aqaSubjectTitle').textContent = subjectData.title;
+      document.getElementById('aqaSubjectDescription').textContent = subjectData.description;
+      document.getElementById('aqaSubjectFilterIntro').textContent = `Use these controls to shape the paper list once real AQA ${subjectData.name} data is connected.`;
+
+
+      renderAqaSubjectFilters(subjectData);
+      renderAqaSubjectPaperGroups(subjectData);
+    }
+
+    function prioritizeAqaSubjects() {
+      const grid = document.getElementById('aqaSubjectGrid');
+      const input = document.getElementById('aqaSubjectSearch');
+      if (!grid || !input) return;
+
+      const query = input.value.trim().toLowerCase();
+      const cards = Array.from(grid.querySelectorAll('.aqa-subject-card'));
+
+      cards
+        .sort((a, b) => {
+          const aText = `${a.querySelector('h3')?.textContent || ''} ${a.dataset.subjectKeywords || ''}`.toLowerCase();
+          const bText = `${b.querySelector('h3')?.textContent || ''} ${b.dataset.subjectKeywords || ''}`.toLowerCase();
+          const aRank = query && aText.includes(query) ? 0 : 1;
+          const bRank = query && bText.includes(query) ? 0 : 1;
+          if (aRank !== bRank) return aRank - bRank;
+          return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
+        })
+        .forEach(card => grid.appendChild(card));
+    }
+    function openAqaSubjectPage(subjectKey) {
+      renderAqaSubjectPage(subjectKey);
+      showPage('aqaSubjectPage');
+    }
+
+    function updateAqaSubjectFilterMessage() {
+      const subjectData = AQA_SUBJECT_DATA[currentAqaSubjectKey] || AQA_SUBJECT_DATA.maths;
+      const year = document.getElementById('subjectYearFilter')?.value || 'All years';
+      const paperType = document.getElementById('subjectPaperTypeFilter')?.value || 'All paper types';
+      const tier = document.getElementById('subjectTierFilter')?.value || 'All tiers';
+      const session = document.getElementById('subjectSessionFilter')?.value || 'All sessions';
+      const resourceType = document.getElementById('subjectResourceFilter')?.value || 'All resources';
+      const message = document.getElementById('subjectFilterMessage');
+
+      if (!message) return;
+
+      message.textContent = `No ${subjectData.name} papers added yet for ${year}, ${paperType}, ${tier}, ${session}, ${resourceType}.`;
+    }
+
+
+    function parseSeriesTitle(seriesTitle) {
+      const parts = String(seriesTitle || '').split(' ');
+      return {
+        session: parts[0] || 'Unknown',
+        year: parts[1] || 'Unknown'
+      };
+    }
+
+    function parsePaperName(paperName) {
+      const paperMatch = String(paperName || '').match(/Paper\s+\d+/i);
+      const tierMatch = String(paperName || '').match(/\b(Foundation|Higher)\b/i);
+
+      return {
+        paperNumber: paperMatch ? paperMatch[0] : paperName,
+        tier: tierMatch ? tierMatch[0] : 'Not tiered'
+      };
+    }
+
+    function getPlaceholderPdfUrl(detail) {
+      const slug = [
+        detail.qualification,
+        detail.examBoard,
+        detail.subject,
+        detail.year,
+        detail.session,
+        detail.paperName,
+        detail.resourceType
+      ]
+        .join('-')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+      return `#placeholder-${slug}.pdf`;
+    }
+
+    function buildPaperDetail(subjectKey, seriesTitle, paperName, resourceType) {
+      const subjectData = AQA_SUBJECT_DATA[subjectKey] || AQA_SUBJECT_DATA.maths;
+      const series = parseSeriesTitle(seriesTitle);
+      const paperParts = parsePaperName(paperName);
+
+      return {
+        qualification: 'GCSE',
+        examBoard: 'AQA',
+        subjectKey: AQA_SUBJECT_DATA[subjectKey] ? subjectKey : 'maths',
+        subject: subjectData.name,
+        year: series.year,
+        session: series.session,
+        seriesTitle,
+        paperName,
+        paperNumber: paperParts.paperNumber,
+        tier: paperParts.tier,
+        resourceType,
+        subjectData
+      };
+    }
+
+    function renderMetadataItem(label, value) {
+      const item = document.createElement('div');
+      item.className = 'metadata-item';
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'metadata-label';
+      labelEl.textContent = label;
+
+      const valueEl = document.createElement('div');
+      valueEl.className = 'metadata-value';
+      valueEl.textContent = value;
+
+      item.appendChild(labelEl);
+      item.appendChild(valueEl);
+      return item;
+    }
+
+    function renderPaperMetadata(detail) {
+      const grid = document.getElementById('paperMetadataGrid');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+      [
+        ['Qualification', detail.qualification],
+        ['Exam Board', detail.examBoard],
+        ['Subject', detail.subject],
+        ['Year', detail.year],
+        ['Session', detail.session],
+        ['Paper Number', detail.paperNumber],
+        ['Tier', detail.tier],
+        ['Resource Type', detail.resourceType]
+      ].forEach(([label, value]) => {
+        grid.appendChild(renderMetadataItem(label, value));
+      });
+    }
+
+    function createRelatedButton(label, onClick) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'related-link';
+      button.textContent = label;
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function renderRelatedResources(detail) {
+      const list = document.getElementById('relatedResourceList');
+      if (!list) return;
+
+      list.innerHTML = '';
+
+      ['Mark Scheme', 'Examiner Report', 'Insert'].forEach(resourceType => {
+        list.appendChild(createRelatedButton(resourceType, () => {
+          openPaperDetailPage(detail.subjectKey, detail.seriesTitle, detail.paperName, resourceType);
+        }));
+      });
+
+      const sameSeries = detail.subjectData.groups.find(group => group.title === detail.seriesTitle);
+      if (sameSeries) {
+        sameSeries.papers
+          .filter(paper => paper.name !== detail.paperName)
+          .forEach(paper => {
+            list.appendChild(createRelatedButton(`Other paper: ${paper.name}`, () => {
+              openPaperDetailPage(detail.subjectKey, detail.seriesTitle, paper.name, 'Question Paper');
+            }));
+          });
+      }
+    }
+
+    function renderPaperDetailPage(detail) {
+      currentPaperDetail = {
+        ...detail,
+        pdfUrl: getPlaceholderPdfUrl(detail)
+      };
+
+      const shortPaperTitle = `${detail.seriesTitle} ${detail.paperName}`;
+      const fullTitle = `${detail.examBoard} ${detail.qualification} ${detail.subject} ${shortPaperTitle} ${detail.resourceType}`;
+
+      document.getElementById('paperDetailSubjectCrumb').textContent = detail.subject;
+      document.getElementById('paperDetailPaperCrumb').textContent = shortPaperTitle;
+      document.getElementById('paperDetailKicker').textContent = `${detail.qualification} > ${detail.examBoard} > ${detail.subject}`;
+      document.getElementById('paperDetailTitle').textContent = fullTitle;
+      document.getElementById('paperDetailDescription').textContent = `${shortPaperTitle}. PDF files can connect to this route later.`;
+      document.getElementById('paperDetailMessage').textContent = '';
+
+      renderPaperMetadata(currentPaperDetail);
+      renderRelatedResources(currentPaperDetail);
+    }
+
+    function openPaperDetailPage(subjectKey, seriesTitle, paperName, resourceType) {
+      const detail = buildPaperDetail(subjectKey, seriesTitle, paperName, resourceType);
+      renderAqaSubjectPage(detail.subjectKey);
+      renderPaperDetailPage(detail);
+      showPage('paperDetailPage');
+    }
+
+    function handlePaperPdfAction(action) {
+      const message = document.getElementById('paperDetailMessage');
+      if (!message || !currentPaperDetail) return;
+
+      const actionLabel = action === 'download' ? 'Download PDF' : 'View PDF';
+      message.textContent = `${actionLabel} will use the connected PDF file once storage is added.`;
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      updateAdminButtonVisibility();
+
+      if (!isRenderingRoute) {
+        updateBrowserRoute(getPageRoute(pageId));
+      }
+
+      if (pageId === 'settingsPage') {
+        renderSettingsPage();
+      }
+
+      if (pageId !== 'adminPage') {
+        clearAdminMessage();
+      }
+    }
+
+    function formatDate(dateValue) {
+      if (!dateValue) return 'Never';
+      const date = new Date(dateValue);
+      if (Number.isNaN(date.getTime())) return 'Unknown';
+      return date.toLocaleString();
+    }
+
+    function getThemePreference() {
+      return localStorage.getItem(STORAGE_KEY_THEME) === 'dark' ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme) {
+      const resolvedTheme = theme === 'dark' ? 'dark' : 'light';
+      document.body.classList.toggle('dark-mode', resolvedTheme === 'dark');
+
+      const themeSelect = document.getElementById('themeSelect');
+      if (themeSelect) {
+        themeSelect.value = resolvedTheme;
+      }
+    }
+
+    function setThemePreference(theme) {
+      const resolvedTheme = theme === 'dark' ? 'dark' : 'light';
+      localStorage.setItem(STORAGE_KEY_THEME, resolvedTheme);
+      applyTheme(resolvedTheme);
+      setSettingMessage(
+        'themeMessage',
+        resolvedTheme === 'dark' ? 'Dark mode is on.' : 'Light mode is on.',
+        'success'
+      );
+    }
+
+    function getEyeOpenIcon() {
+      return `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      `;
+    }
+
+    function getEyeClosedIcon() {
+      return `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 3l18 18"></path>
+          <path d="M10.6 10.7a3 3 0 0 0 4.2 4.2"></path>
+          <path d="M9.5 5.3A11.3 11.3 0 0 1 12 5c6.5 0 10 7 10 7a16.8 16.8 0 0 1-4 4.8"></path>
+          <path d="M6.6 6.7C3.8 8.5 2 12 2 12a16.4 16.4 0 0 0 6 5.1"></path>
+        </svg>
+      `;
+    }
+
+    function revealPassword(inputId, button) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = 'text';
+      button.innerHTML = getEyeOpenIcon();
+    }
+
+    function concealPassword(inputId, button) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = 'password';
+      button.innerHTML = getEyeClosedIcon();
+    }
+
+    function resetPasswordField(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.type = 'password';
+      const button = document.querySelector(`button[onmousedown="revealPassword('${inputId}', this)"]`);
+      if (button) {
+        button.innerHTML = getEyeClosedIcon();
+      }
+    }
+
+    function initEmailJs() {
+      if (!window.emailjs) return;
+      if (!EMAILJS_CONFIG.publicKey || EMAILJS_CONFIG.publicKey === 'YOUR_PUBLIC_KEY') return;
+
+      emailjs.init({
+        publicKey: EMAILJS_CONFIG.publicKey
+      });
+    }
+
+    function isEmailConfigured() {
+      return Boolean(
+        EMAILJS_CONFIG.enabled &&
+        window.emailjs &&
+        EMAILJS_CONFIG.publicKey !== 'YOUR_PUBLIC_KEY' &&
+        EMAILJS_CONFIG.serviceId !== 'YOUR_SERVICE_ID' &&
+        EMAILJS_CONFIG.notificationTemplateId
+      );
+    }
+
+    async function sendNotificationEmail(templateParams) {
+      if (!isEmailConfigured()) {
+        return {
+          ok: false,
+          reason: 'Email is not configured yet.'
+        };
+      }
+
+      try {
+        await emailjs.send(
+          EMAILJS_CONFIG.serviceId,
+          EMAILJS_CONFIG.notificationTemplateId,
+          templateParams
+        );
+        return { ok: true };
+      } catch (error) {
+        console.error('EmailJS send failed:', error);
+        return {
+          ok: false,
+          reason: error?.text || error?.message || 'Unknown email error'
+        };
+      }
+    }
+
+    async function sendRegistrationEmail(user) {
+      return sendNotificationEmail({
+        to_email: user.email,
+        username: user.username,
+        message_subject: 'Registration confirmed',
+        line_1: 'Your account has been created successfully.',
+        line_2: 'Username: ' + user.username,
+        line_3: 'You can now log in to the website.',
+        line_4: ''
+      });
+    }
+
+    async function sendDeletionEmail(user) {
+      return sendNotificationEmail({
+        to_email: user.email,
+        username: user.username,
+        message_subject: 'Account deleted',
+        line_1: 'Your account has been deleted by the website admin.',
+        line_2: 'If you think this was a mistake, please contact the admin.',
+        line_3: '',
+        line_4: ''
+      });
+    }
+
+    async function getPublicIp() {
+      try {
+        const response = await fetch('https://api.ipify.org?format=json');
+        if (!response.ok) throw new Error('IP lookup failed');
+        const data = await response.json();
+        return data.ip || 'Unavailable';
+      } catch (error) {
+        return 'Unavailable';
+      }
+    }
+
+    function getFirebaseServices() {
+      const firebaseFns = window.firebaseFns;
+      if (!window.firebaseAuth || !window.firebaseDb || !firebaseFns) return null;
+
+      return {
+        auth: window.firebaseAuth,
+        db: window.firebaseDb,
+        createUserWithEmailAndPassword: firebaseFns.createUserWithEmailAndPassword,
+        signInWithEmailAndPassword: firebaseFns.signInWithEmailAndPassword,
+        signOut: firebaseFns.signOut,
+        deleteUser: firebaseFns.deleteUser,
+        sendFirebasePasswordResetEmail: firebaseFns.sendPasswordResetEmail,
+        updatePassword: firebaseFns.updatePassword,
+        onAuthStateChanged: firebaseFns.onAuthStateChanged,
+        doc: firebaseFns.doc,
+        setDoc: firebaseFns.setDoc,
+        getDoc: firebaseFns.getDoc,
+        updateDoc: firebaseFns.updateDoc,
+        collection: firebaseFns.collection,
+        getDocs: firebaseFns.getDocs,
+        deleteDoc: firebaseFns.deleteDoc,
+        writeBatch: firebaseFns.writeBatch,
+        query: firebaseFns.query,
+        where: firebaseFns.where
+      };
+    }
+
+    function buildFirebaseSessionUser(firebaseUser, profile = {}) {
+      const email = profile.email || firebaseUser.email || '';
+      const role = profile.role || (email === DEFAULT_ADMIN.email ? 'admin' : 'user');
+
+      return {
+        uid: firebaseUser.uid,
+        userId: firebaseUser.uid,
+        email,
+        username: profile.username || email.split('@')[0] || 'User',
+        usernameLower: profile.usernameLower || (profile.username || '').toLowerCase(),
+        role,
+        isAdmin: role === 'admin',
+        theme: profile.theme || 'light',
+        lastLoginIp: profile.lastLoginIp || '',
+        lastLoginTime: profile.lastLoginTime || ''
+      };
+    }
+
+    async function getFirebaseUserProfile(firebaseUser) {
+      const firebaseServices = getFirebaseServices();
+      if (!firebaseServices || !firebaseUser) return null;
+
+      const userRef = firebaseServices.doc(firebaseServices.db, 'users', firebaseUser.uid);
+      const userSnap = await firebaseServices.getDoc(userRef);
+      if (userSnap.exists()) {
+        return userSnap.data();
+      }
+
+      const error = new Error('This account profile was not found. Contact the website admin.');
+      error.code = 'app/profile-missing';
+      throw error;
+    }
+
+    async function saveFirebaseSession(firebaseUser, profileOverride) {
+      const profile = profileOverride || await getFirebaseUserProfile(firebaseUser);
+      const sessionUser = buildFirebaseSessionUser(firebaseUser, profile || {});
+      saveCurrentUser(sessionUser);
+      updateAdminButtonVisibility();
+      return sessionUser;
+    }
+
+    async function getFirestoreUsers() {
+      const firebaseServices = getFirebaseServices();
+      if (!firebaseServices) throw new Error('Firebase is still loading. Try again in a moment.');
+
+      const querySnapshot = await firebaseServices.getDocs(
+        firebaseServices.collection(firebaseServices.db, 'users')
+      );
+      const users = [];
+      querySnapshot.forEach(userDoc => {
+        const data = userDoc.data();
+        const role = data.role || 'user';
+        users.push({
+          id: userDoc.id,
+          uid: data.uid || userDoc.id,
+          userId: data.uid || userDoc.id,
+          email: data.email || '',
+          emailLower: data.emailLower || String(data.email || '').trim().toLowerCase(),
+          username: data.username || '',
+          usernameLower: data.usernameLower || '',
+          role,
+          isAdmin: role === 'admin',
+          theme: data.theme || 'light',
+          createdAt: data.createdAt || '',
+          lastLoginIp: data.lastLoginIp || '',
+          lastLoginTime: data.lastLoginTime || ''
+        });
+      });
+
+      return users.sort((a, b) => {
+        const first = (a.username || a.email || '').toLowerCase();
+        const second = (b.username || b.email || '').toLowerCase();
+        return first.localeCompare(second);
+      });
+    }
+
+
+
+    function getUsernameLoginRef(firebaseServices, usernameLower) {
+      return firebaseServices.doc(firebaseServices.db, 'usernameLogins', usernameLower);
+    }
+
+    function buildUsernameLogin(userProfile) {
+      return {
+        uid: userProfile.uid,
+        email: userProfile.email,
+        username: userProfile.username,
+        usernameLower: userProfile.usernameLower,
+        createdAt: userProfile.createdAt || new Date().toISOString()
+      };
+    }
+
+    async function getUsernameLogin(usernameLower) {
+      const firebaseServices = getFirebaseServices();
+      if (!firebaseServices) throw new Error('Firebase is still loading. Try again in a moment.');
+
+      const usernameSnap = await firebaseServices.getDoc(
+        getUsernameLoginRef(firebaseServices, usernameLower)
+      );
+      return usernameSnap.exists() ? usernameSnap.data() : null;
+    }
+    window.warnAboutDuplicateFirebaseUsernames = async function() {
+      const firebaseServices = getFirebaseServices();
+      if (!firebaseServices) return;
+
+      try {
+        const querySnapshot = await firebaseServices.getDocs(
+          firebaseServices.collection(firebaseServices.db, 'users')
+        );
+        const grouped = new Map();
+
+        querySnapshot.forEach(userDoc => {
+          const data = userDoc.data();
+          const usernameLower = String(data.usernameLower || '').trim().toLowerCase();
+          if (!usernameLower) return;
+
+          if (!grouped.has(usernameLower)) grouped.set(usernameLower, []);
+          grouped.get(usernameLower).push({
+            uid: data.uid || userDoc.id,
+            email: data.email || '',
+            username: data.username || ''
+          });
+        });
+
+        grouped.forEach((users, usernameLower) => {
+          if (users.length > 1) {
+            console.warn(
+              `Duplicate Firestore usernameLower found: "${usernameLower}". Manually rename all but one of these users in Firestore so each usernameLower is unique.`,
+              users
+            );
+          }
+        });
+      } catch (error) {
+        console.warn('Could not check Firestore for duplicate usernames:', error);
+      }
+    };
+
+    function getFirebaseLoginErrorMessage(error) {
+      if (
+        error?.code === 'app/no-username-match' ||
+        error?.code === 'auth/invalid-credential' ||
+        error?.code === 'auth/wrong-password' ||
+        error?.code === 'auth/user-not-found'
+      ) {
+        return 'Wrong username, email, or password.';
+      }
+
+      if (error?.code === 'auth/invalid-email') {
+        return 'Enter a valid email address.';
+      }
+
+      if (error?.code === 'auth/network-request-failed') {
+        return 'Network error. Check your connection and try again.';
+      }
+
+      if (error?.code === 'app/profile-missing') {
+        return 'This account profile was not found. Contact the website admin.';
+      }
+
+      if (error?.code === 'permission-denied') {
+        return 'Could not check that username. Check your Firestore rules for usernameLogins.';
+      }
+
+      return error?.message || 'Could not sign in. Please try again.';
+    }
+
+    async function resolveFirebaseLoginEmail(identifier) {
+      const normalizedIdentifier = identifier.trim().toLowerCase();
+
+      if (identifier.includes('@')) {
+        return identifier.trim();
+      }
+
+      const usernameLogin = await getUsernameLogin(normalizedIdentifier);
+      if (!usernameLogin || !usernameLogin.email) {
+        const error = new Error('No username match');
+        error.code = 'app/no-username-match';
+        throw error;
+      }
+
+      return usernameLogin.email;
+    }
+
+    async function login() {
+      const identifier = document.getElementById('loginIdentifier').value.trim();
+      const password = document.getElementById('password').value;
+      const errorMsg = document.getElementById('errorMsg');
+      const firebaseServices = getFirebaseServices();
+
+      errorMsg.textContent = '';
+
+      if (!identifier || !password) {
+        errorMsg.textContent = 'Wrong username, email, or password.';
+        return;
+      }
+
+      if (!firebaseServices) {
+        errorMsg.textContent = 'Firebase is still loading. Try again in a moment.';
+        return;
+      }
+
+      try {
+        const emailForLogin = await resolveFirebaseLoginEmail(identifier);
+        const userCredential = await firebaseServices.signInWithEmailAndPassword(
+          firebaseServices.auth,
+          emailForLogin,
+          password
+        );
+        const firebaseUser = userCredential.user;
+        const profile = await getFirebaseUserProfile(firebaseUser);
+        const lastLoginIp = await getPublicIp();
+        const lastLoginTime = new Date().toISOString();
+        const updatedProfile = {
+          ...profile,
+          email: profile.email || firebaseUser.email || emailForLogin,
+          lastLoginIp,
+          lastLoginTime
+        };
+
+        try {
+          await firebaseServices.updateDoc(
+            firebaseServices.doc(firebaseServices.db, 'users', firebaseUser.uid),
+            { lastLoginIp, lastLoginTime }
+          );
+        } catch (metadataError) {
+          console.warn('Signed in, but could not update login metadata:', metadataError);
+        }
+
+        await saveFirebaseSession(firebaseUser, updatedProfile);
+
+        document.getElementById('loginIdentifier').value = '';
+        document.getElementById('password').value = '';
+        resetPasswordField('password');
+
+        showPage('homePage');
+      } catch (error) {
+        if (error?.code === 'app/profile-missing' && firebaseServices.auth.currentUser) {
+          await firebaseServices.signOut(firebaseServices.auth);
+          clearCurrentUser();
+          updateAdminButtonVisibility();
+        }
+        errorMsg.textContent = getFirebaseLoginErrorMessage(error);
+      }
+    }
+    function getFirebaseSignupErrorMessage(error) {
+      switch (error?.code) {
+        case 'auth/email-already-in-use':
+          return 'That email is already being used.';
+        case 'auth/invalid-email':
+          return 'Enter a valid email address.';
+        case 'auth/weak-password':
+          return 'Password is too weak. Use at least 6 characters.';
+        case 'auth/network-request-failed':
+          return 'Network error. Check your connection and try again.';
+        case 'app/username-taken':
+          return 'That username is already taken.';
+        default:
+          return error?.message || 'Could not create the account. Please try again.';
+      }
+    }
+
+    function getFirebaseSignupServices() {
+      return getFirebaseServices();
+    }
+
+    async function registerUser() {
+      const email = document.getElementById('registerEmail').value.trim();
+      const username = document.getElementById('registerUsername').value.trim();
+      const password = document.getElementById('registerPassword').value;
+      const confirmPassword = document.getElementById('registerConfirmPassword').value;
+      const registerError = document.getElementById('registerError');
+      const registerSuccess = document.getElementById('registerSuccess');
+      const registerInfo = document.getElementById('registerInfo');
+
+      registerError.textContent = '';
+      registerSuccess.textContent = '';
+      registerInfo.textContent = '';
+
+      if (!email || !username || !password || !confirmPassword) {
+        registerError.textContent = 'Fill in email, username, password, and confirm password.';
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        registerError.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      const firebaseServices = getFirebaseSignupServices();
+      if (!firebaseServices) {
+        registerError.textContent = 'Firebase is still loading. Try again in a moment.';
+        return;
+      }
+
+      const usernameLower = username.trim().toLowerCase();
+
+      try {
+        const existingUsername = await getUsernameLogin(usernameLower);
+        if (existingUsername) {
+          registerError.textContent = 'That username is already taken.';
+          return;
+        }
+      } catch (error) {
+        registerError.textContent = error?.message || 'Could not check username availability.';
+        return;
+      }
+
+      registerInfo.textContent = 'Creating account...';
+      isCreatingFirebaseAccount = true;
+      let firebaseUser = null;
+
+      try {
+        const userCredential = await firebaseServices.createUserWithEmailAndPassword(
+          firebaseServices.auth,
+          email,
+          password
+        );
+        firebaseUser = userCredential.user;
+        const role = email === DEFAULT_ADMIN.email ? 'admin' : 'user';
+        const userProfile = {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email || email,
+          emailLower: (firebaseUser.email || email).trim().toLowerCase(),
+          username,
+          usernameLower,
+          role,
+          theme: 'light',
+          createdAt: new Date().toISOString(),
+          lastLoginIp: '',
+          lastLoginTime: ''
+        };
+
+        const profileBatch = firebaseServices.writeBatch(firebaseServices.db);
+        profileBatch.set(
+          firebaseServices.doc(firebaseServices.db, 'users', firebaseUser.uid),
+          userProfile
+        );
+        profileBatch.set(
+          getUsernameLoginRef(firebaseServices, usernameLower),
+          buildUsernameLogin(userProfile)
+        );
+
+        try {
+          await profileBatch.commit();
+        } catch (profileError) {
+          if (firebaseUser) {
+            try {
+              await firebaseServices.deleteUser(firebaseUser);
+            } catch (cleanupError) {
+              console.warn('Created Auth account, but could not roll it back after profile setup failed:', cleanupError);
+            }
+          }
+
+          if (profileError?.code === 'permission-denied') {
+            const usernameError = new Error('That username is already taken.');
+            usernameError.code = 'app/username-taken';
+            throw usernameError;
+          }
+
+          throw profileError;
+        }
+
+        registerInfo.textContent = 'Firebase profile saved. Sending confirmation email...';
+        const emailResult = await sendRegistrationEmail(userProfile);
+
+        await firebaseServices.signOut(firebaseServices.auth);
+        clearCurrentUser();
+        updateAdminButtonVisibility();
+        isCreatingFirebaseAccount = false;
+
+        if (emailResult.ok) {
+          registerSuccess.textContent = 'Account created and confirmation email sent. You can now log in.';
+          registerInfo.textContent = 'Confirmation email sent.';
+        } else {
+          registerSuccess.textContent = 'Account created. You can now log in.';
+          registerInfo.textContent = 'Confirmation email was not sent: ' + emailResult.reason;
+        }
+
+        document.getElementById('registerEmail').value = '';
+        document.getElementById('registerUsername').value = '';
+        document.getElementById('registerPassword').value = '';
+        document.getElementById('registerConfirmPassword').value = '';
+        resetPasswordField('registerPassword');
+        resetPasswordField('registerConfirmPassword');
+      } catch (error) {
+        isCreatingFirebaseAccount = false;
+        registerInfo.textContent = '';
+        registerError.textContent = getFirebaseSignupErrorMessage(error);
+      }
+    }
+
+    function setSettingMessage(elementId, message, type = 'success') {
+      const messageBox = document.getElementById(elementId);
+      if (!messageBox) return;
+
+      messageBox.textContent = message;
+      messageBox.className = 'setting-message ' + type;
+    }
+
+    function clearSettingsMessages() {
+      ['themeMessage', 'usernameMessage', 'passwordMessage'].forEach(elementId => {
+        setSettingMessage(elementId, '', 'success');
+      });
+    }
+
+    function clearForgotPasswordForm() {
+      document.getElementById('forgotEmail').value = '';
+      document.getElementById('forgotError').textContent = '';
+      document.getElementById('forgotSuccess').textContent = '';
+    }
+
+    function openForgotPasswordPage() {
+      clearForgotPasswordForm();
+      showPage('forgotPasswordPage');
+    }
+
+    function getFirebaseResetErrorMessage(error) {
+      if (error?.code === 'auth/invalid-email') {
+        return 'Enter a valid email address.';
+      }
+
+      if (error?.code === 'auth/user-not-found') {
+        return 'No account was found for that email.';
+      }
+
+      if (error?.code === 'auth/network-request-failed') {
+        return 'Network error. Check your connection and try again.';
+      }
+
+      return error?.message || 'Could not send the password reset email. Please try again.';
+    }
+
+    async function sendFirebasePasswordResetEmailFromForm() {
+      const email = document.getElementById('forgotEmail').value.trim();
+      const forgotError = document.getElementById('forgotError');
+      const forgotSuccess = document.getElementById('forgotSuccess');
+      const firebaseServices = getFirebaseServices();
+
+      forgotError.textContent = '';
+      forgotSuccess.textContent = '';
+
+      if (!email) {
+        forgotError.textContent = 'Enter your email first.';
+        return;
+      }
+
+      if (!email.includes('@')) {
+        forgotError.textContent = 'Enter your account email, not your username.';
+        return;
+      }
+
+      if (!firebaseServices) {
+        forgotError.textContent = 'Firebase is still loading. Try again in a moment.';
+        return;
+      }
+
+      forgotSuccess.textContent = 'Sending password reset email...';
+
+      try {
+        await firebaseServices.sendFirebasePasswordResetEmail(firebaseServices.auth, email);
+        forgotSuccess.textContent = 'If an account exists for that email, Firebase will send a password reset link. Check your inbox and spam folder.';
+      } catch (error) {
+        forgotSuccess.textContent = '';
+        forgotError.textContent = getFirebaseResetErrorMessage(error);
+      }
+    }
+
+    function resetForgottenPassword() {
+      sendFirebasePasswordResetEmailFromForm();
+    }
+    function openSettingsPage() {
+      showPage('settingsPage');
+    }
+
+    function renderSettingsPage() {
+      const currentUser = refreshCurrentUserFromStorage();
+      const hasUser = Boolean(currentUser);
+
+      document.querySelectorAll('[data-account-setting], [data-auth-only]').forEach(element => {
+        element.style.display = hasUser ? '' : 'none';
+      });
+
+      const subtitle = document.getElementById('settingsSubtitle');
+      if (subtitle) {
+        subtitle.textContent = hasUser
+          ? 'Update your username, password, and appearance for this browser.'
+          : 'Choose how the site looks in this browser.';
+      }
+
+      if (hasUser) {
+        document.getElementById('settingsEmail').textContent = currentUser.email || 'No email';
+        document.getElementById('settingsUsername').value = currentUser.username || '';
+      }
+
+      document.getElementById('settingsCurrentPassword').value = '';
+      document.getElementById('settingsNewPassword').value = '';
+      document.getElementById('settingsConfirmPassword').value = '';
+      resetPasswordField('settingsCurrentPassword');
+      resetPasswordField('settingsNewPassword');
+      resetPasswordField('settingsConfirmPassword');
+      applyTheme(getThemePreference());
+      clearSettingsMessages();
+    }
+
+    async function saveUsernameSetting() {
+      const currentUser = refreshCurrentUserFromStorage();
+      const firebaseServices = getFirebaseServices();
+      if (!currentUser || !window.firebaseAuth?.currentUser || !firebaseServices) {
+        setSettingMessage('usernameMessage', 'Please sign in again.', 'error');
+        return;
+      }
+
+      const username = document.getElementById('settingsUsername').value.trim();
+      if (!username) {
+        setSettingMessage('usernameMessage', 'Username cannot be empty.', 'error');
+        return;
+      }
+
+      const usernameLower = username.trim().toLowerCase();
+
+      try {
+        const uid = window.firebaseAuth.currentUser.uid;
+        const previousUsernameLower = currentUser.usernameLower || '';
+        const usernameChanged = usernameLower !== previousUsernameLower;
+        const profileUpdate = {
+          username,
+          usernameLower
+        };
+
+        if (usernameChanged) {
+          const existingUsername = await getUsernameLogin(usernameLower);
+          if (existingUsername && existingUsername.uid !== uid) {
+            setSettingMessage('usernameMessage', 'That username is already taken.', 'error');
+            return;
+          }
+        }
+
+        if (usernameChanged) {
+          const usernameBatch = firebaseServices.writeBatch(firebaseServices.db);
+          usernameBatch.set(
+            getUsernameLoginRef(firebaseServices, usernameLower),
+            buildUsernameLogin({
+              uid,
+              email: currentUser.email,
+              username,
+              usernameLower,
+              createdAt: new Date().toISOString()
+            })
+          );
+          usernameBatch.update(
+            firebaseServices.doc(firebaseServices.db, 'users', uid),
+            profileUpdate
+          );
+
+          if (previousUsernameLower) {
+            const previousUsername = await getUsernameLogin(previousUsernameLower);
+            if (previousUsername && previousUsername.uid === uid) {
+              usernameBatch.delete(getUsernameLoginRef(firebaseServices, previousUsernameLower));
+            }
+          }
+
+          await usernameBatch.commit();
+        } else {
+          await firebaseServices.updateDoc(
+            firebaseServices.doc(firebaseServices.db, 'users', uid),
+            profileUpdate
+          );
+        }
+
+        const updatedUser = {
+          ...currentUser,
+          username,
+          usernameLower
+        };
+        saveCurrentUser(updatedUser);
+        updateAdminButtonVisibility();
+        setSettingMessage('usernameMessage', 'Username saved.', 'success');
+      } catch (error) {
+        const message = error?.code === 'permission-denied' ? 'That username is already taken.' : (error?.message || 'Could not save username.');
+        setSettingMessage('usernameMessage', message, 'error');
+      }
+    }
+
+    async function changePasswordSetting() {
+      const currentUser = refreshCurrentUserFromStorage();
+      const firebaseServices = getFirebaseServices();
+      if (!currentUser || !window.firebaseAuth?.currentUser || !firebaseServices) {
+        setSettingMessage('passwordMessage', 'Please sign in again.', 'error');
+        return;
+      }
+
+      const currentPassword = document.getElementById('settingsCurrentPassword').value;
+      const newPassword = document.getElementById('settingsNewPassword').value;
+      const confirmPassword = document.getElementById('settingsConfirmPassword').value;
+
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        setSettingMessage('passwordMessage', 'Fill in current password, new password, and confirm password.', 'error');
+        return;
+      }
+
+      if (newPassword !== confirmPassword) {
+        setSettingMessage('passwordMessage', 'Passwords do not match.', 'error');
+        return;
+      }
+
+      try {
+        await firebaseServices.signInWithEmailAndPassword(
+          firebaseServices.auth,
+          currentUser.email,
+          currentPassword
+        );
+        await firebaseServices.updatePassword(window.firebaseAuth.currentUser, newPassword);
+
+        document.getElementById('settingsCurrentPassword').value = '';
+        document.getElementById('settingsNewPassword').value = '';
+        document.getElementById('settingsConfirmPassword').value = '';
+        resetPasswordField('settingsCurrentPassword');
+        resetPasswordField('settingsNewPassword');
+        resetPasswordField('settingsConfirmPassword');
+        setSettingMessage('passwordMessage', 'Password changed.', 'success');
+      } catch (error) {
+        if (error?.code === 'auth/invalid-credential' || error?.code === 'auth/wrong-password') {
+          setSettingMessage('passwordMessage', 'Current password is incorrect.', 'error');
+          return;
+        }
+
+        setSettingMessage('passwordMessage', error?.message || 'Could not change password.', 'error');
+      }
+    }
+
+    async function logout() {
+      const firebaseServices = getFirebaseServices();
+      try {
+        if (firebaseServices) {
+          await firebaseServices.signOut(firebaseServices.auth);
+        }
+      } catch (error) {
+        alert(error?.message || 'Could not log out.');
+      }
+
+      clearCurrentUser();
+      updateAdminButtonVisibility();
+      showPage('homePage');
+    }
+
+    async function openAdminPage() {
+      const currentUser = getCurrentUser();
+      if (!currentUser || !currentUser.isAdmin) {
+        alert('Access denied.');
+        return;
+      }
+
+      clearAdminMessage();
+      showPage('adminPage');
+      await renderAdminTable();
+    }
+
+    async function renderAdminTable() {
+      const tbody = document.getElementById('adminUserTableBody');
+      const currentUser = getCurrentUser();
+      if (!tbody) return;
+
+      tbody.innerHTML = '<tr><td colspan="6">Loading users...</td></tr>';
+
+      try {
+        const users = await getFirestoreUsers();
+        tbody.innerHTML = '';
+
+        if (!users.length) {
+          tbody.innerHTML = '<tr><td colspan="6">No Firestore user profiles found.</td></tr>';
+          return;
+        }
+
+        users.forEach(user => {
+          const row = document.createElement('tr');
+          const roleBadge = user.isAdmin
+            ? '<span class="badge badge-admin">Admin</span>'
+            : '<span class="badge badge-user">User</span>';
+
+          const isCurrentUser = currentUser && currentUser.uid === user.uid;
+          const toggleAdminButton = user.isAdmin
+            ? `<button class="secondary-button" onclick="setAdminStatusById('${user.uid}', 'user')" ${isCurrentUser ? 'disabled' : ''}>Remove Admin</button>`
+            : `<button class="success-button" onclick="setAdminStatusById('${user.uid}', 'admin')">Make Admin</button>`;
+
+          const deleteButton = `<button class="danger-button" onclick="deleteUserById('${user.uid}')" ${isCurrentUser ? 'disabled' : ''}>Delete</button>`;
+
+          row.innerHTML = `
+            <td>${escapeHtml(user.username)}</td>
+            <td>${escapeHtml(user.email)}</td>
+            <td>${roleBadge}</td>
+            <td>${escapeHtml(user.lastLoginIp || 'Unavailable')}</td>
+            <td>${escapeHtml(formatDate(user.lastLoginTime))}</td>
+            <td>
+              <div class="action-group">
+                ${toggleAdminButton}
+                ${deleteButton}
+              </div>
+            </td>
+          `;
+
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6">${escapeHtml(error?.message || 'Could not load users from Firestore.')}</td></tr>`;
+      }
+    }
+
+    function refreshCurrentUserFromStorage() {
+      const currentUser = getCurrentUser();
+      updateAdminButtonVisibility();
+      return currentUser;
+    }
+
+    async function setAdminStatusById(userId, nextRole) {
+      const currentUser = getCurrentUser();
+      const firebaseServices = getFirebaseServices();
+      if (!currentUser || !currentUser.isAdmin) {
+        alert('Access denied.');
+        return;
+      }
+
+      if (!firebaseServices) {
+        showAdminMessage('Firebase is still loading. Try again in a moment.', 'error');
+        return;
+      }
+
+      const role = nextRole === true || nextRole === 'admin' ? 'admin' : 'user';
+      if (currentUser.uid === userId && role !== 'admin') {
+        alert('You cannot remove admin from your own account.');
+        return;
+      }
+
+      try {
+        const users = await getFirestoreUsers();
+        const targetUser = users.find(user => user.uid === userId);
+        if (!targetUser) {
+          showAdminMessage('That user profile no longer exists.', 'error');
+          await renderAdminTable();
+          return;
+        }
+
+        const adminCount = users.filter(user => user.role === 'admin').length;
+        if (targetUser.role === 'admin' && role !== 'admin' && adminCount <= 1) {
+          alert('You must keep at least one admin account.');
+          return;
+        }
+
+        await firebaseServices.updateDoc(
+          firebaseServices.doc(firebaseServices.db, 'users', userId),
+          { role }
+        );
+
+        if (currentUser.uid === userId) {
+          saveCurrentUser({ ...currentUser, role, isAdmin: role === 'admin' });
+          updateAdminButtonVisibility();
+        }
+
+        await renderAdminTable();
+        showAdminMessage(
+          role === 'admin'
+            ? `${targetUser.username || targetUser.email} is now an admin.`
+            : `Admin rights removed from ${targetUser.username || targetUser.email}.`,
+          'success'
+        );
+      } catch (error) {
+        showAdminMessage(error?.message || 'Could not update that user role.', 'error');
+      }
+    }
+
+    async function deleteUserById(userId) {
+      const currentUser = getCurrentUser();
+      const firebaseServices = getFirebaseServices();
+      if (!currentUser || !currentUser.isAdmin) {
+        alert('Access denied.');
+        return;
+      }
+
+      if (!firebaseServices) {
+        showAdminMessage('Firebase is still loading. Try again in a moment.', 'error');
+        return;
+      }
+
+      if (currentUser.uid === userId) {
+        alert('You cannot delete your own admin account.');
+        return;
+      }
+
+      try {
+        const users = await getFirestoreUsers();
+        const targetUser = users.find(user => user.uid === userId);
+        if (!targetUser) {
+          showAdminMessage('That user profile no longer exists.', 'error');
+          await renderAdminTable();
+          return;
+        }
+
+        const adminCount = users.filter(user => user.role === 'admin').length;
+        if (targetUser.role === 'admin' && adminCount <= 1) {
+          alert('You must keep at least one admin account.');
+          return;
+        }
+
+        const confirmed = window.confirm(
+          `Delete the Firestore profile for ${targetUser.username || targetUser.email}?\n\nThis removes only the Firestore profile used by the admin table, roles, settings, and site access.\n\nIt does NOT delete or disable the Firebase Authentication account. For full Auth deletion, use Firebase Console or a trusted backend/Admin SDK.`
+        );
+        if (!confirmed) return;
+
+        showAdminMessage(`Removing the Firestore profile for ${targetUser.username || targetUser.email} and sending the deletion email. The Firebase Auth account will still exist.`, 'success');
+        const emailResult = await sendDeletionEmail(targetUser);
+
+        const deleteBatch = firebaseServices.writeBatch(firebaseServices.db);
+        deleteBatch.delete(firebaseServices.doc(firebaseServices.db, 'users', userId));
+
+        if (targetUser.usernameLower) {
+          const usernameLogin = await getUsernameLogin(targetUser.usernameLower);
+          if (usernameLogin) {
+            deleteBatch.delete(getUsernameLoginRef(firebaseServices, targetUser.usernameLower));
+          }
+        }
+
+        await deleteBatch.commit();
+
+        await renderAdminTable();
+        if (emailResult.ok) {
+          showAdminMessage(
+            `${targetUser.username || targetUser.email}'s Firestore profile was removed and a deletion email was sent. Their Firebase Auth account was not deleted; use Firebase Console or a trusted backend/Admin SDK for full Auth deletion.`,
+            'success'
+          );
+        } else {
+          showAdminMessage(
+            `${targetUser.username || targetUser.email}'s Firestore profile was removed, but the deletion email was not sent: ${emailResult.reason}. Their Firebase Auth account was not deleted.`,
+            'error'
+          );
+        }
+      } catch (error) {
+        showAdminMessage(error?.message || 'Could not delete that Firestore profile.', 'error');
+      }
+    }
+    function getActivePageId() {
+      return document.querySelector('.page.active')?.id || '';
+    }
+
+    window.handleFirebaseAuthReady = function(auth, db, firebaseFns) {
+      firebaseFns.onAuthStateChanged(auth, async firebaseUser => {
+        if (!firebaseUser) {
+          clearCurrentUser();
+          updateAdminButtonVisibility();
+
+          if (getActivePageId() === 'adminPage') {
+            showPage('homePage');
+          }
+
+          if (getActivePageId() === 'settingsPage') {
+            renderSettingsPage();
+          }
+          return;
+        }
+
+        if (isCreatingFirebaseAccount) return;
+
+        try {
+          const profile = await getFirebaseUserProfile(firebaseUser);
+          await saveFirebaseSession(firebaseUser, profile);
+
+          const activePageId = getActivePageId();
+          if (activePageId === 'loginPage' || activePageId === 'forgotPasswordPage' || (activePageId === 'registerPage' && !isCreatingFirebaseAccount)) {
+            showPage('homePage');
+          }
+
+          if (activePageId === 'settingsPage') {
+            renderSettingsPage();
+          }
+
+          if (activePageId === 'adminPage') {
+            renderAdminTable();
+          }
+        } catch (error) {
+          console.error('Could not load Firebase user profile:', error);
+          if (auth.currentUser) {
+            await firebaseFns.signOut(auth);
+          }
+          clearCurrentUser();
+          updateAdminButtonVisibility();
+        }
+      });
+    };
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Enter' && document.getElementById('loginPage').classList.contains('active')) {
+        login();
+      }
+      if (event.key === 'Enter' && document.getElementById('registerPage').classList.contains('active')) {
+        registerUser();
+      }
+      if (event.key === 'Enter' && document.getElementById('forgotPasswordPage').classList.contains('active')) {
+        sendFirebasePasswordResetEmailFromForm();
+      }
+    });
+    applyTheme(getThemePreference());
+    initEmailJs();
+    document.querySelectorAll('.password-toggle').forEach(button => {
+      button.innerHTML = getEyeClosedIcon();
+    });
+    updateAdminButtonVisibility();
+    window.addEventListener('popstate', handleCurrentRoute);
+    window.addEventListener('hashchange', function() {
+      if (window.location.hash.startsWith('#/')) {
+        handleCurrentRoute();
+      }
+    });
+    handleCurrentRoute();
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      deleteUser,
+      sendPasswordResetEmail,
+      updatePassword,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      collection,
+      getDocs,
+      deleteDoc,
+      writeBatch,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB168Nl_DInUR-vcCCsd7Y9BtphDTCj3VY",
+      authDomain: "studyresource-a4839.firebaseapp.com",
+      projectId: "studyresource-a4839",
+      storageBucket: "studyresource-a4839.firebasestorage.app",
+      messagingSenderId: "408697179057",
+      appId: "1:408697179057:web:00c8a3c980d394eca10b90"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.firebaseApp = app;
+    window.firebaseAuth = auth;
+    window.firebaseDb = db;
+
+    window.firebaseFns = {
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      deleteUser,
+      sendPasswordResetEmail,
+      updatePassword,
+      onAuthStateChanged,
+      doc,
+      setDoc,
+      getDoc,
+      updateDoc,
+      collection,
+      getDocs,
+      deleteDoc,
+      writeBatch,
+      query,
+      where
+    };
+
+
+
+    if (window.handleFirebaseAuthReady) {
+      window.handleFirebaseAuthReady(auth, db, window.firebaseFns);
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
