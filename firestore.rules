@@ -1,0 +1,81 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // ---------------------------------------------------------------------
+    // Users: users manage their own profile, but only admins can change role
+    // ---------------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) &&
+        (!('role' in request.resource.data) || request.resource.data.role == 'user');
+      allow update: if isAdmin() ||
+        (isOwner(userId) && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    match /usernameLogins/{usernameLower} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // ---------------------------------------------------------------------
+    // Published paper data: everyone can read, only admins/Cloud Functions
+    // (which run with the Admin SDK and bypass rules) can write.
+    // ---------------------------------------------------------------------
+    match /examBoards/{examBoardId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /papers/{paperId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /paperAssets/{assetId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------------
+    // Scanner internals: admin-only, end to end. Normal scan/import writes
+    // happen via Cloud Functions (Admin SDK, bypasses rules); these rules
+    // exist so no client-side read/write path is ever open to non-admins.
+    // ---------------------------------------------------------------------
+    match /scannerJobs/{jobId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /scannerResults/{resultId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /adminAuditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+  }
+}
