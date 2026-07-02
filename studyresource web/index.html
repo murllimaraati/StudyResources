@@ -1507,12 +1507,56 @@
       display: none;
     }
 
+    .scanner-cli-notice {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .scanner-cli-notice strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .scanner-cli-notice pre {
+      background: #111;
+      color: #f5f5f5;
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin: 10px 0;
+      white-space: pre;
+    }
+
     .scanner-form {
       background: #fff;
       border: 1px solid #e5e5e5;
       border-radius: 8px;
       padding: 20px;
       margin-bottom: 20px;
+    }
+
+    .scanner-fieldset {
+      border: none;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .scanner-fieldset:disabled {
+      opacity: 0.55;
+    }
+
+    .scanner-fieldset button:disabled {
+      cursor: not-allowed;
     }
 
     .scanner-form-grid {
@@ -3322,72 +3366,84 @@
 
       <div class="admin-tab-panel" id="adminTabScanner" data-admin-panel="scanner" hidden>
         <div class="admin-note">
-          Scans official exam-board sources for public direct PDF links only. StudyResource never downloads, hosts, or mirrors PDFs &mdash; approved links open the official exam-board PDF directly in a new tab. Every scan and import is checked against your admin role on the server and logged.
+          Scans official exam-board sources for public direct PDF links only. StudyResource never downloads, hosts, or mirrors PDFs &mdash; approved links open the official exam-board PDF directly in a new tab.
+        </div>
+
+        <div class="scanner-cli-notice">
+          <strong>Scanning and publishing run from your computer, not this website.</strong>
+          <p>This project runs on the Firebase Spark (free) plan, so the scan/import/validate actions below are handled by a local Node.js CLI (using the Firebase Admin SDK) instead of Cloud Functions &mdash; no Blaze upgrade required. The buttons in this tab are disabled until Cloud Functions are deployed on a Blaze-plan project (optional, not required). Run these from the repo root on your computer:</p>
+          <pre>npm install
+npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun
+npm run import-results -- --jobId &lt;jobId from the scan output&gt;
+npm run validate-links -- --subject biology</pre>
+          <p>See the repo README for full setup steps (service account key, PowerShell environment variable, etc). Results and published papers appear in the tabs below and on the AQA subject pages as soon as they are written to Firestore &mdash; switch tabs or reload to refresh.</p>
         </div>
 
         <form class="scanner-form" onsubmit="event.preventDefault();">
-          <div class="scanner-form-grid">
-            <div class="scanner-field">
-              <label for="scannerExamBoard">Exam Board</label>
-              <select id="scannerExamBoard">
-                <option value="AQA">AQA</option>
-                <option value="EDEXCEL" disabled>Pearson Edexcel (coming soon)</option>
-                <option value="OCR" disabled>OCR (coming soon)</option>
-                <option value="WJEC" disabled>WJEC / Eduqas (coming soon)</option>
-              </select>
+          <fieldset class="scanner-fieldset" disabled>
+            <div class="scanner-form-grid">
+              <div class="scanner-field">
+                <label for="scannerExamBoard">Exam Board</label>
+                <select id="scannerExamBoard">
+                  <option value="AQA">AQA</option>
+                  <option value="EDEXCEL" disabled>Pearson Edexcel (coming soon)</option>
+                  <option value="OCR" disabled>OCR (coming soon)</option>
+                  <option value="WJEC" disabled>WJEC / Eduqas (coming soon)</option>
+                </select>
+              </div>
+              <div class="scanner-field">
+                <label for="scannerQualification">Qualification</label>
+                <select id="scannerQualification">
+                  <option value="GCSE">GCSE</option>
+                </select>
+              </div>
+              <div class="scanner-field">
+                <label for="scannerSubject">Subject</label>
+                <select id="scannerSubject">
+                  <option value="maths">Maths</option>
+                  <option value="biology">Biology</option>
+                  <option value="chemistry">Chemistry</option>
+                  <option value="physics">Physics</option>
+                  <option value="combinedScience">Combined Science</option>
+                </select>
+              </div>
+              <div class="scanner-field">
+                <label for="scannerYearFrom">Year From</label>
+                <input type="number" id="scannerYearFrom" placeholder="2018" min="2000" max="2100" />
+              </div>
+              <div class="scanner-field">
+                <label for="scannerYearTo">Year To</label>
+                <input type="number" id="scannerYearTo" placeholder="2025" min="2000" max="2100" />
+              </div>
+              <div class="scanner-field scanner-field-checkbox">
+                <label for="scannerDryRun">
+                  <input type="checkbox" id="scannerDryRun" checked />
+                  Dry Run (find links, don&rsquo;t publish them)
+                </label>
+              </div>
             </div>
-            <div class="scanner-field">
-              <label for="scannerQualification">Qualification</label>
-              <select id="scannerQualification">
-                <option value="GCSE">GCSE</option>
-              </select>
-            </div>
-            <div class="scanner-field">
-              <label for="scannerSubject">Subject</label>
-              <select id="scannerSubject">
-                <option value="maths">Maths</option>
-                <option value="biology">Biology</option>
-                <option value="chemistry">Chemistry</option>
-                <option value="physics">Physics</option>
-                <option value="combinedScience">Combined Science</option>
-              </select>
-            </div>
-            <div class="scanner-field">
-              <label for="scannerYearFrom">Year From</label>
-              <input type="number" id="scannerYearFrom" placeholder="2018" min="2000" max="2100" />
-            </div>
-            <div class="scanner-field">
-              <label for="scannerYearTo">Year To</label>
-              <input type="number" id="scannerYearTo" placeholder="2025" min="2000" max="2100" />
-            </div>
-            <div class="scanner-field scanner-field-checkbox">
-              <label for="scannerDryRun">
-                <input type="checkbox" id="scannerDryRun" checked />
-                Dry Run (find links, don&rsquo;t publish them)
-              </label>
-            </div>
-          </div>
 
-          <div class="scanner-asset-types" id="scannerAssetTypes">
-            <span class="scanner-asset-types-label">Asset Types</span>
-            <label><input type="checkbox" value="Question Paper" checked /> Question Paper</label>
-            <label><input type="checkbox" value="Mark Scheme" checked /> Mark Scheme</label>
-            <label><input type="checkbox" value="Insert" checked /> Insert</label>
-            <label><input type="checkbox" value="Examiner Report" checked /> Examiner Report</label>
-            <label><input type="checkbox" value="Answer Booklet" checked /> Answer Booklet</label>
-            <label><input type="checkbox" value="Formula Sheet" checked /> Formula Sheet</label>
-          </div>
+            <div class="scanner-asset-types" id="scannerAssetTypes">
+              <span class="scanner-asset-types-label">Asset Types</span>
+              <label><input type="checkbox" value="Question Paper" checked /> Question Paper</label>
+              <label><input type="checkbox" value="Mark Scheme" checked /> Mark Scheme</label>
+              <label><input type="checkbox" value="Insert" checked /> Insert</label>
+              <label><input type="checkbox" value="Examiner Report" checked /> Examiner Report</label>
+              <label><input type="checkbox" value="Answer Booklet" checked /> Answer Booklet</label>
+              <label><input type="checkbox" value="Formula Sheet" checked /> Formula Sheet</label>
+            </div>
 
-          <div class="scanner-status-message" id="scannerStatusMessage"></div>
+            <div class="scanner-status-message" id="scannerStatusMessage"></div>
 
-          <div class="action-group">
-            <button type="button" class="success-button" onclick="runPastPaperScan(true)">Run Dry Scan</button>
-            <button type="button" class="secondary-button" onclick="runPastPaperScan(false)">Run Scan for Review</button>
-            <button type="button" class="secondary-button" onclick="validateExistingLinksFromForm()">Validate Existing Links</button>
-            <button type="button" class="success-button" onclick="importSelectedScannerResults()">Import Selected</button>
-            <button type="button" class="secondary-button" onclick="reviewSelectedScannerResults('APPROVED')">Approve Selected</button>
-            <button type="button" class="danger-button" onclick="reviewSelectedScannerResults('REJECTED')">Reject Selected</button>
-          </div>
+            <div class="action-group">
+              <button type="button" class="success-button" onclick="runPastPaperScan(true)" title="Run from your computer: npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun">Run Dry Scan</button>
+              <button type="button" class="secondary-button" onclick="runPastPaperScan(false)" title="Run from your computer: npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun false">Run Scan for Review</button>
+              <button type="button" class="secondary-button" onclick="validateExistingLinksFromForm()" title="Run from your computer: npm run validate-links -- --subject biology">Validate Existing Links</button>
+              <button type="button" class="success-button" onclick="importSelectedScannerResults()" title="Run from your computer: npm run import-results -- --jobId <jobId>">Import Selected</button>
+              <button type="button" class="secondary-button" onclick="reviewSelectedScannerResults('APPROVED')" title="Review happens via the local CLI import step for now.">Approve Selected</button>
+              <button type="button" class="danger-button" onclick="reviewSelectedScannerResults('REJECTED')" title="Review happens via the local CLI import step for now.">Reject Selected</button>
+            </div>
+          </fieldset>
         </form>
       </div>
 
@@ -3476,6 +3532,14 @@
       email: 'mohitmarraati@gmail.com',
       username: 'Mohit Marraati'
     };
+
+    // This project runs on the Firebase Spark (free) plan: scanning and
+    // publishing past papers happen via the local Node CLI in tools/scanner-cli
+    // (npm run scan:aqa / import-results / validate-links), not Cloud
+    // Functions. Flip this to true only after deploying functions/ on a
+    // Blaze-plan project — the Scanner tab's action buttons stay disabled
+    // until then so nobody hits a call to an undeployed function.
+    const CLOUD_FUNCTIONS_AVAILABLE = false;
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -5105,6 +5169,13 @@
     // independently re-verifies the caller's ID token and Firestore admin
     // role on every call — this is not just a frontend convenience wrapper.
     function callAdminFunction(name, data) {
+      if (!CLOUD_FUNCTIONS_AVAILABLE) {
+        return Promise.reject(new Error(
+          'Cloud Functions are not deployed for this project. Run the local scanner CLI instead: ' +
+          'npm run scan:aqa / npm run import-results / npm run validate-links (see README).'
+        ));
+      }
+
       const firebaseServices = getFirebaseServices();
       if (!firebaseServices || !firebaseServices.httpsCallable || !window.firebaseFunctions) {
         return Promise.reject(new Error('Cloud Functions are still loading. Try again in a moment.'));

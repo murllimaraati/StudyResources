@@ -1,8 +1,19 @@
-# StudyResource Cloud Functions — Official Past Paper Link Scanner
+# StudyResource Cloud Functions — Official Past Paper Link Scanner (optional, Blaze-only)
+
+> **Not required.** The default, supported way to run the scanner is the
+> local CLI in `tools/scanner-cli/` (see the repo root `README.md`), which
+> uses the same `scanner/*.js` modules below and needs only the Firebase
+> Spark (free) plan. This `functions/` folder is kept as an already-written
+> upgrade path for later, **only if** you move the project to the Blaze
+> (pay-as-you-go) plan and want the scanner callable from the browser
+> instead of your computer. It is not deployed by default and the site's
+> admin UI does not call it unless `CLOUD_FUNCTIONS_AVAILABLE` is flipped to
+> `true` in `index.html`.
 
 Server-side backend for the admin-only Past Paper Scanner. Runs on Firebase
-Cloud Functions (2nd gen). It never downloads or hosts PDFs — it only
-discovers, validates, and records **official direct URLs**.
+Cloud Functions (2nd gen), which requires the Blaze plan. It never downloads
+or hosts PDFs — it only discovers, validates, and records **official direct
+URLs**.
 
 ## Files
 
@@ -14,6 +25,11 @@ discovers, validates, and records **official direct URLs**.
 - `scanner/assetClassifier.js` — classifies a candidate link (Question Paper / Mark Scheme / etc.) with a confidence score.
 - `scanner/aqaScanner.js` — the AQA GCSE adapter (Biology, Chemistry, Physics, Maths, Combined Science).
 - `scanner/otherBoardsAdapters.js` — disabled placeholders for Edexcel/OCR/WJEC-Eduqas.
+
+All five `scanner/*.js` files are framework-agnostic (no `firebase-functions`
+or `firebase-admin` imports) and are `require()`'d directly by
+`tools/scanner-cli/` as well as by `index.js` here — there is exactly one
+copy of the scan/validate/normalize/classify logic, not a fork per backend.
 
 ## One-time setup
 
@@ -64,6 +80,14 @@ user's ID token; each function independently re-verifies that token and
 checks the caller's Firestore `users/{uid}.role === "admin"` before doing
 anything — the frontend "Only admins can see this tab" check is a UX nicety,
 not the security boundary.
+
+## Re-enabling the browser Scanner buttons after a Blaze upgrade
+
+After `firebase deploy --only functions` succeeds on a Blaze-plan project,
+open `studyresource web/index.html`, find `const CLOUD_FUNCTIONS_AVAILABLE
+= false;`, and set it to `true`. The Scanner tab's Run/Validate/Import/
+Approve/Reject buttons re-enable automatically — no other frontend changes
+are needed, since they already call these functions via `callAdminFunction`.
 
 ## Notes / limitations
 

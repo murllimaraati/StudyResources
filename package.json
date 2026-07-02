@@ -1,0 +1,18 @@
+{
+  "name": "studyresource-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local admin CLI tools for the StudyResource past paper link scanner. Runs on Firebase Spark (free) plan — no Cloud Functions or Blaze required.",
+  "scripts": {
+    "scan:aqa": "node tools/scanner-cli/scanAqa.js",
+    "import-results": "node tools/scanner-cli/importResults.js",
+    "validate-links": "node tools/scanner-cli/validateLinks.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "firebase-admin": "^12.6.0"
+  }
+}
