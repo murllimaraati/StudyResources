@@ -3382,7 +3382,7 @@
 
           <div class="action-group">
             <button type="button" class="success-button" onclick="runPastPaperScan(true)">Run Dry Scan</button>
-            <button type="button" class="secondary-button" onclick="runPastPaperScan(false)">Run Scan</button>
+            <button type="button" class="secondary-button" onclick="runPastPaperScan(false)">Run Scan for Review</button>
             <button type="button" class="secondary-button" onclick="validateExistingLinksFromForm()">Validate Existing Links</button>
             <button type="button" class="success-button" onclick="importSelectedScannerResults()">Import Selected</button>
             <button type="button" class="secondary-button" onclick="reviewSelectedScannerResults('APPROVED')">Approve Selected</button>
@@ -5846,7 +5846,7 @@
 
         showAdminMessage(
           `Scan complete. Found ${data.discoveredCount} candidate link(s), ${data.rejectedCount} rejected. ` +
-          (dryRun ? 'Dry run — nothing was published yet.' : 'Results are ready for review below.'),
+          'Nothing is published yet — review the results below and use Import Selected to publish.',
           'success'
         );
 
@@ -5922,10 +5922,17 @@
         <td>${renderStatusBadge(result.status)}</td>
         <td>
           <div class="action-group">
-            <button class="secondary-button" type="button" onclick="window.open('${escapeHtml(result.officialUrl)}', '_blank', 'noopener,noreferrer')">Open</button>
+            <button class="secondary-button" type="button" data-open-url="${escapeHtml(result.officialUrl)}">Open</button>
           </div>
         </td>
       `;
+
+      const openButton = row.querySelector('[data-open-url]');
+      if (openButton) {
+        openButton.addEventListener('click', () => {
+          window.open(openButton.dataset.openUrl, '_blank', 'noopener,noreferrer');
+        });
+      }
 
       return row;
     }
@@ -6048,10 +6055,18 @@
             <td>${escapeHtml(formatDate(asset.lastCheckedAt))}</td>
             <td>
               <div class="action-group">
-                <button class="secondary-button" type="button" onclick="window.open('${escapeHtml(asset.officialUrl)}', '_blank', 'noopener,noreferrer')">Open</button>
+                <button class="secondary-button" type="button" data-open-url="${escapeHtml(asset.officialUrl)}">Open</button>
               </div>
             </td>
           `;
+
+          const openButton = row.querySelector('[data-open-url]');
+          if (openButton) {
+            openButton.addEventListener('click', () => {
+              window.open(openButton.dataset.openUrl, '_blank', 'noopener,noreferrer');
+            });
+          }
+
           tbody.appendChild(row);
         });
       } catch (error) {

@@ -127,21 +127,26 @@ exports.startPastPaperScan = onCall({ timeoutSeconds: 300, memory: '512MiB' }, a
   try {
     const results = await runAqaGcseScan({ subjectKey, yearFrom, yearTo, assetTypes });
 
-    const batch = db.batch();
     let rejectedCount = 0;
-
     results.forEach(result => {
       if (result.status === 'BROKEN_LINK' || result.status === 'RESTRICTED') rejectedCount += 1;
-
-      const resultRef = db.collection('scannerResults').doc();
-      batch.set(resultRef, {
-        ...result,
-        jobId: jobRef.id,
-        createdAt: admin.firestore.FieldValue.serverTimestamp()
-      });
     });
 
-    await batch.commit();
+    // Firestore caps a batch at 500 writes; chunk well under that so large
+    // multi-year scans never fail the commit.
+    const WRITE_CHUNK_SIZE = 450;
+    for (let offset = 0; offset < results.length; offset += WRITE_CHUNK_SIZE) {
+      const batch = db.batch();
+      results.slice(offset, offset + WRITE_CHUNK_SIZE).forEach(result => {
+        const resultRef = db.collection('scannerResults').doc();
+        batch.set(resultRef, {
+          ...result,
+          jobId: jobRef.id,
+          createdAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+      });
+      await batch.commit();
+    }
 
     await jobRef.update({
       status: 'COMPLETED',
