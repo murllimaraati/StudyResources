@@ -6,12 +6,18 @@
 //
 // Usage (PowerShell or cmd, run from the repo root):
 //   npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun
+//
+// Add --debug to see exactly what the AQA page returned (HTTP status,
+// content-type, link counts, a raw HTML dump, and an accept/reject reason
+// for every candidate link) — use this first if a scan reports 0 results:
+//   npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun --debug
 
 'use strict';
 
 const { parseArgs, parseBooleanFlag } = require('./lib/args');
 const { getDb, admin } = require('./lib/firebaseAdmin');
 const { getLocalActor, writeAuditLog } = require('./lib/auditLog');
+const { createDebugHandler } = require('./lib/debugPrinter');
 const { runAqaGcseScan, isSupportedSubject } = require('../../functions/scanner/aqaScanner');
 const { isExamBoardEnabled } = require('../../functions/scanner/allowlist');
 
@@ -43,6 +49,7 @@ async function main() {
     ? String(args.assetTypes).split(',').map(value => value.trim()).filter(Boolean)
     : [];
   const dryRun = parseBooleanFlag(args.dryRun, true);
+  const debug = parseBooleanFlag(args.debug, false);
 
   if (qualification !== 'GCSE') {
     console.error('Only GCSE is supported in this release.');
@@ -99,7 +106,21 @@ async function main() {
 
   try {
     console.log('Scanning official AQA resources…');
-    const results = await runAqaGcseScan({ subjectKey, yearFrom, yearTo, assetTypes });
+
+    // Capture page-fetch stats even without --debug, so a 0-result scan can
+    // still point at --debug instead of just silently reporting nothing.
+    let pageStats = null;
+    const printingHandler = debug ? createDebugHandler(subjectKey) : null;
+    const onDebug = event => {
+      if (event.type === 'PAGE_FETCH') pageStats = event;
+      if (printingHandler) printingHandler(event);
+    };
+
+    const results = await runAqaGcseScan({ subjectKey, yearFrom, yearTo, assetTypes, onDebug });
+
+    if (debug) {
+      console.log('');
+    }
 
     const rejectedCount = results.filter(result => (
       result.status === 'BROKEN_LINK' || result.status === 'RESTRICTED'
@@ -131,6 +152,19 @@ async function main() {
     console.log(`  Discovered:                    ${results.length}`);
     console.log(`  Pending review (likely valid): ${pendingReviewCount}`);
     console.log(`  Rejected (broken/restricted):  ${rejectedCount}`);
+
+    if (results.length === 0 && !debug) {
+      console.log('');
+      console.log('No candidates were found. Re-run with --debug to see exactly what the');
+      console.log('AQA page returned (HTTP status, link counts, a raw HTML dump, and why):');
+      console.log(`  npm run scan:aqa -- --subject ${subjectKey} --from ${yearFrom || ''} --to ${yearTo || ''} --dryRun --debug`.replace(/\s+/g, ' '));
+    } else if (results.length === 0 && pageStats && pageStats.possiblyJsRendered) {
+      console.log('');
+      console.log('The AQA page may be JavaScript-rendered (see the --debug output above).');
+      console.log('If confirmed, add manually-verified links to');
+      console.log('functions/scanner/seeds/aqa-manual-links.json (see that folder\'s README).');
+    }
+
     console.log('');
     console.log('Review the results in the admin "Scanner Results" tab, then import with:');
     console.log(`  npm run import-results -- --jobId ${jobRef.id}`);

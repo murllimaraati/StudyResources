@@ -7,6 +7,14 @@ const { assertSafeOfficialUrl } = require('./allowlist');
 
 const REQUEST_TIMEOUT_MS = 10000;
 
+// A standard browser UA (matching aqaScanner.js's page-fetch UA) so a WAF
+// that blocks unrecognized/"bot-like" clients doesn't turn a legitimate
+// validation request into a false-positive RESTRICTED/broken result. The
+// distinct suffix keeps the request identifiable in server logs.
+const REQUEST_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ' +
+  'Chrome/124.0.0.0 Safari/537.36 StudyResourceLinkScanner/1.0';
+
 function withTimeout(promise, ms) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
@@ -18,7 +26,7 @@ async function fetchHead(url, signal) {
     method: 'HEAD',
     redirect: 'follow',
     signal,
-    headers: { 'User-Agent': 'StudyResourceLinkScanner/1.0 (+official-source-validation)' }
+    headers: { 'User-Agent': REQUEST_USER_AGENT }
   });
 }
 
@@ -30,7 +38,7 @@ async function fetchSmallGet(url, signal) {
     redirect: 'follow',
     signal,
     headers: {
-      'User-Agent': 'StudyResourceLinkScanner/1.0 (+official-source-validation)',
+      'User-Agent': REQUEST_USER_AGENT,
       Range: 'bytes=0-2047'
     }
   });
@@ -103,7 +111,11 @@ async function validateOfficialUrl(rawUrl) {
     const head = withTimeout(signal => fetchHead(rawUrl, signal), REQUEST_TIMEOUT_MS);
     const headResponse = await head.promise;
 
-    if (headResponse.status === 405 || headResponse.status === 501) {
+    // Some CDNs/WAFs reject HEAD specifically (405/501) or apply stricter
+    // bot rules to it than to GET (403) even for a fully public file.
+    // Falling back to a small ranged GET avoids misclassifying those as
+    // BROKEN_LINK/RESTRICTED when the resource is actually fine.
+    if (headResponse.status === 405 || headResponse.status === 501 || headResponse.status === 403) {
       const get = withTimeout(signal => fetchSmallGet(rawUrl, signal), REQUEST_TIMEOUT_MS);
       const getResponse = await get.promise;
       return classifyResponse(getResponse, rawUrl);

@@ -23,7 +23,9 @@ URLs**.
 - `scanner/urlValidator.js` — HEAD/small-GET URL validation, never downloads a full PDF.
 - `scanner/normalizer.js` — subject/session/tier/resource-type normalization and stable slug builders.
 - `scanner/assetClassifier.js` — classifies a candidate link (Question Paper / Mark Scheme / etc.) with a confidence score.
-- `scanner/aqaScanner.js` — the AQA GCSE adapter (Biology, Chemistry, Physics, Maths, Combined Science).
+- `scanner/aqaScanner.js` — the AQA GCSE adapter (Biology, Chemistry, Physics, Maths, Combined Science). Exposes an optional `onDebug` callback (used by `tools/scanner-cli`'s `--debug` flag) and merges in any entries from `scanner/seeds/aqa-manual-links.json`.
+- `scanner/seeds/aqa-manual-links.json` + `scanner/seeds/README.md` — admin-maintained fallback for official links the automated HTML crawl can't see (e.g. a JS-rendered resource page); ships empty, never pre-populated with guessed URLs.
+- `scanner/test/aqaScanner.fixture.test.js` — offline fixture test for the parser/classifier logic (`npm run test:scanner` from the repo root), independent of AQA's live site.
 - `scanner/otherBoardsAdapters.js` — disabled placeholders for Edexcel/OCR/WJEC-Eduqas.
 
 All five `scanner/*.js` files are framework-agnostic (no `firebase-functions`

@@ -83,6 +83,40 @@ npm run scan:aqa -- --subject maths --from 2023 --to 2023 --dryRun
 npm run scan:aqa -- --subject combinedScience --from 2023 --to 2023 --dryRun
 ```
 
+### If a scan reports 0 discovered results
+
+Add `--debug` to see exactly what happened:
+
+```powershell
+npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun --debug
+```
+
+This prints the exact AQA URL fetched, HTTP status, content-type, response
+length, how many links/PDF-looking links/allowlisted-domain links were
+found, the first 20 hrefs and first 20 PDF candidates, and an
+accept/reject reason for every candidate the scanner actually considered.
+It also saves the raw HTML to `tools/scanner-cli/.debug/` (gitignored) so
+you can open it in a text editor and compare it with what your browser
+shows at the same URL.
+
+If the debug output says the page "may be JavaScript-rendered" (AQA's
+resource list loads via client-side JavaScript rather than being present
+in the server-rendered HTML), the automated crawl genuinely cannot see
+those links — that's not a bug, it's a real limitation of fetching raw
+HTML. In that case, add manually-verified official URLs to
+`functions/scanner/seeds/aqa-manual-links.json` (see the README in that
+folder). Every seed entry still goes through the exact same
+allowlist/SSRF check and live validation as an automatically discovered
+link before anything can be imported — you're only supplying the starting
+URL, never bypassing a safety check.
+
+To confirm the scanner's parsing/classification logic itself is correct
+(independent of AQA's live page), run the fixture test:
+
+```powershell
+npm run test:scanner
+```
+
 You can review what was found in the site's **Admin → Scanner Results**
 tab (sign in as an admin first) before importing anything.
 

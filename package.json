@@ -6,7 +6,8 @@
   "scripts": {
     "scan:aqa": "node tools/scanner-cli/scanAqa.js",
     "import-results": "node tools/scanner-cli/importResults.js",
-    "validate-links": "node tools/scanner-cli/validateLinks.js"
+    "validate-links": "node tools/scanner-cli/validateLinks.js",
+    "test:scanner": "node --test functions/scanner/test/aqaScanner.fixture.test.js"
   },
   "engines": {
     "node": ">=18"

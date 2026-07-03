@@ -13,6 +13,9 @@ firebase-debug.log
 firebase-debug.*.log
 ui-debug.log
 
+# Scanner CLI debug dumps (raw fetched HTML from --debug runs)
+tools/scanner-cli/.debug/
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db
