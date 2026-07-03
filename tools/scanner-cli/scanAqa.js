@@ -153,12 +153,23 @@ async function main() {
     console.log(`  Pending review (likely valid): ${pendingReviewCount}`);
     console.log(`  Rejected (broken/restricted):  ${rejectedCount}`);
 
-    if (results.length === 0 && !debug) {
+    if (results.length === 0 && pageStats && pageStats.noDirectPdfLinksFound) {
+      console.log('');
+      console.log('No direct PDF links found in raw AQA HTML.');
+      console.log(pageStats.noDirectPdfLinksReason);
+      if (!debug) {
+        console.log('');
+        console.log('Re-run with --debug to see the full breakdown (link counts, samples, per-candidate reasons):');
+        console.log(`  npm run scan:aqa -- --subject ${subjectKey} --from ${yearFrom || ''} --to ${yearTo || ''} --dryRun --debug`.replace(/\s+/g, ' '));
+      }
+    } else if (results.length === 0 && !debug) {
       console.log('');
       console.log('No candidates were found. Re-run with --debug to see exactly what the');
       console.log('AQA page returned (HTTP status, link counts, a raw HTML dump, and why):');
       console.log(`  npm run scan:aqa -- --subject ${subjectKey} --from ${yearFrom || ''} --to ${yearTo || ''} --dryRun --debug`.replace(/\s+/g, ' '));
-    } else if (results.length === 0 && pageStats && pageStats.possiblyJsRendered) {
+    }
+
+    if (results.length === 0 && pageStats && pageStats.possiblyJsRendered) {
       console.log('');
       console.log('The AQA page may be JavaScript-rendered (see the --debug output above).');
       console.log('If confirmed, add manually-verified links to');

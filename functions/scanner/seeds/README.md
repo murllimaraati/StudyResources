@@ -1,12 +1,16 @@
 # Manual AQA link seed file
 
 `aqaScanner.js` normally discovers links by fetching AQA's public
-"assessment resources" page and parsing the raw HTML. If that page turns
-out to be JavaScript-rendered (the initial HTML has no resource links at
-all until a browser runs it), restructured, or temporarily blocked for
-automated requests, the automated crawl can legitimately find zero
-candidates — run `npm run scan:aqa -- --subject <key> --dryRun --debug`
-first to confirm that's actually what's happening (see the root README).
+"assessment resources" page and parsing the raw HTML. **A confirmed live
+scan showed this currently returns zero direct PDF links for AQA's GCSE
+subject pages** — the page loads (HTTP 200, real content) but its raw
+HTML only contains generic navigation links (e.g. "Question papers and
+stationery", "Become an examiner"), not links to actual papers. The real
+resource list is most likely injected by client-side JavaScript, which a
+plain server-side fetch can't see. Run
+`npm run scan:aqa -- --subject <key> --dryRun --debug` to confirm this for
+yourself (see the root README) — as of now, **you should expect to need
+manual seed entries for AQA** rather than relying on the automated crawl.
 
 This file is the safe fallback for that case: **you** add official URLs
 you have personally verified, one entry per resource, and the scanner

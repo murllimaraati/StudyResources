@@ -75,7 +75,24 @@ const REQUEST_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ' +
   'Chrome/124.0.0.0 Safari/537.36 StudyResourceLinkScanner/1.0';
 
-const RESOURCE_KEYWORD_PATTERN = /(question paper|mark scheme|examiner|insert|formula sheet|answer booklet|specimen|sample assessment)/i;
+// AQA's filestore filenames always contain the specification code, e.g.
+// "AQA-84611F-QP-JUN23.PDF" (spec 8461). This is a much stronger signal
+// than link text, which is trivially matched by unrelated nav pages.
+const AQA_FILE_PATTERN = /AQA-\d{4,6}/i;
+
+// Generic AQA site sections that are never a specific paper's resource
+// page — administration, recruitment, and top-level hub pages. A link
+// under one of these paths is rejected outright unless it is *also* a
+// verified-looking direct PDF (filestore host, .pdf extension, or the
+// AQA filestore filename pattern above).
+const GENERIC_NAV_PATH_SEGMENTS = [
+  '/exams-administration',
+  '/join-us',
+  '/about-us',
+  '/contact-us',
+  '/subjects',
+  '/qualifications'
+];
 
 const MANUAL_SEED_PATH = path.join(__dirname, 'seeds', 'aqa-manual-links.json');
 
@@ -106,12 +123,15 @@ function parseAqaFilename(url) {
   return { paperNumber, tier, session, year };
 }
 
-// A link is worth spending a live HEAD/GET validation call on if it looks
-// like an actual resource, not just any link on an allowlisted domain
-// (aqa.org.uk has plenty of nav/footer links that would otherwise flood
-// the candidate list). filestore.aqa.org.uk is AQA's dedicated file host,
-// so anything there always counts.
-function isLikelyResourceLink({ url, text }) {
+// Whether a URL looks like a genuine direct PDF/official file — the ONLY
+// basis for treating a link as a paper-asset candidate. Link *text* (e.g.
+// "Question papers and stationery" on a generic admin page) is never used
+// here: matching on keywords in anchor text was the bug that let a link
+// to /exams-administration/exams/exam-papers-and-stationery get accepted
+// as a "Question Paper". Live validation (validateOfficialUrl) is still
+// the final authority on whether something is actually a PDF — this is
+// only the pre-filter that decides what's worth spending a network call on.
+function isDirectPdfLooking(url) {
   if (/\.pdf(\?|$)/i.test(url)) return true;
 
   let hostname = '';
@@ -122,7 +142,32 @@ function isLikelyResourceLink({ url, text }) {
   }
 
   if (hostname === 'filestore.aqa.org.uk') return true;
-  return RESOURCE_KEYWORD_PATTERN.test(text || '');
+  return AQA_FILE_PATTERN.test(url);
+}
+
+function matchesGenericNavPath(url) {
+  let pathname = '';
+  try {
+    pathname = new URL(url).pathname.toLowerCase();
+  } catch {
+    return false;
+  }
+
+  // Match on a path segment boundary (exact segment, or followed by "/"),
+  // not a bare substring — "/about-us-alumni" should not match "/about-us".
+  return GENERIC_NAV_PATH_SEGMENTS.some(segment => (
+    pathname === segment || pathname.startsWith(`${segment}/`) || pathname.includes(`${segment}/`)
+  ));
+}
+
+// A link is worth spending a live HEAD/GET validation call on only if it
+// looks like a genuine direct PDF/official file, AND it isn't a known
+// generic AQA site section (administration/recruitment/hub pages) unless
+// it's independently verified as a direct PDF anyway.
+function isLikelyResourceLink({ url }) {
+  if (!isDirectPdfLooking(url)) return false;
+  if (matchesGenericNavPath(url)) return false;
+  return true;
 }
 
 // Pulls every <a href>, classifying each into: all raw hrefs (for
@@ -281,6 +326,11 @@ async function runAqaGcseScan({ subjectKey, yearFrom, yearTo, assetTypes, onDebu
   const seedCandidates = loadManualSeedCandidates(normalizedSubjectKey);
   const candidates = [...discoveredCandidates, ...seedCandidates];
 
+  const noDirectPdfLinksFound = linkStats.pdfLinks.length === 0 && discoveredCandidates.length === 0;
+  const noDirectPdfLinksReason = noDirectPdfLinksFound
+    ? 'No direct PDF links found in raw AQA HTML. (No direct official PDF links exposed in raw AQA HTML — the page may render its resource list with client-side JavaScript. Add manually-verified links to functions/scanner/seeds/aqa-manual-links.json as a fallback.)'
+    : null;
+
   emitDebug(onDebug, {
     type: 'PAGE_FETCH',
     sourceUrl: subjectConfig.resourcesUrl,
@@ -297,6 +347,8 @@ async function runAqaGcseScan({ subjectKey, yearFrom, yearTo, assetTypes, onDebu
     samplePdfCandidates: linkStats.pdfLinks.slice(0, 20),
     possiblyJsRendered: dynamicCheck.possiblyJsRendered,
     jsRenderedReasons: dynamicCheck.reasons,
+    noDirectPdfLinksFound,
+    noDirectPdfLinksReason,
     html: page.html
   });
 
@@ -387,13 +439,29 @@ async function runAqaGcseScan({ subjectKey, yearFrom, yearTo, assetTypes, onDebu
       validation = { status: 'NEEDS_REVIEW', httpStatus: null, contentType: '', reason: error.message };
     }
 
+    // A candidate that resolves to an HTML page instead of a verified PDF
+    // is never recorded as a paper asset — regardless of how it was
+    // classified by link text. This is the second line of defense (after
+    // the isLikelyResourceLink pre-filter) against generic AQA pages
+    // (admin/nav/hub sections, or a stale filestore link that now
+    // redirects to an error page) ever becoming a "Question Paper"/etc.
+    if (validation.status === 'VALID_PAGE') {
+      emitDebug(onDebug, {
+        type: 'CANDIDATE_DECISION',
+        url: candidate.url,
+        text: candidate.text,
+        decision: 'REJECTED',
+        reason: 'Resolved to an HTML page, not a verified PDF (content-type was not application/pdf) — never recorded as a paper asset.'
+      });
+      continue;
+    }
+
     let status = 'PENDING_REVIEW';
     if (validation.status === 'BROKEN_LINK') status = 'BROKEN_LINK';
     else if (validation.status === 'RESTRICTED') status = 'RESTRICTED';
     else if (validation.status === 'NEEDS_REVIEW') status = 'NEEDS_REVIEW';
     else if (validation.status === 'VALID_PDF' && classification.confidenceScore >= 0.9) status = 'PENDING_REVIEW';
     else if (validation.status === 'VALID_PDF') status = 'NEEDS_REVIEW';
-    else if (validation.status === 'VALID_PAGE') status = 'NEEDS_REVIEW';
 
     emitDebug(onDebug, {
       type: 'CANDIDATE_DECISION',
@@ -442,6 +510,8 @@ module.exports = {
   // exported for the fixture test and for --debug tooling
   extractLinkDiagnostics,
   isLikelyResourceLink,
+  isDirectPdfLooking,
+  matchesGenericNavPath,
   detectPossiblyJsRendered,
   parseAqaFilename
 };

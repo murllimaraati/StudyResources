@@ -83,32 +83,52 @@ npm run scan:aqa -- --subject maths --from 2023 --to 2023 --dryRun
 npm run scan:aqa -- --subject combinedScience --from 2023 --to 2023 --dryRun
 ```
 
-### If a scan reports 0 discovered results
+### AQA's live resource pages currently expose 0 direct PDF links in raw HTML — you'll likely need manual seed entries
 
-Add `--debug` to see exactly what happened:
+A confirmed live scan against `aqa.org.uk` (not a hypothetical — this was
+run and its `--debug` output reviewed) shows the "assessment resources"
+page returns HTTP 200 with real content, but the raw server-rendered HTML
+contains **zero direct PDF links** and only a short list of generic
+navigation links (e.g. "Question papers and stationery",
+"Become an examiner"). AQA's resource list is exposed some other way —
+most likely loaded into the page by client-side JavaScript after the
+initial HTML — which a plain server-side `fetch()` can never see, no
+matter how the link-matching logic is tuned.
 
-```powershell
-npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun --debug
+The scanner **will not** guess around this: it only ever treats a link as
+a paper-asset candidate if the URL itself looks like a genuine official
+file — hosted on `filestore.aqa.org.uk`, ending in `.pdf`, or matching
+AQA's filestore filename convention (`AQA-8461...`) — and only publishes
+it after a live HEAD/GET request confirms `content-type:
+application/pdf`. A generic admin/nav page is never accepted just because
+its link text contains a word like "question paper" — that was the
+original bug, verified and fixed.
+
+Practically, this means: run `npm run scan:aqa -- --subject biology --dryRun --debug`
+to confirm your situation. If it reports:
+
+```
+No direct PDF links found in raw AQA HTML.
 ```
 
-This prints the exact AQA URL fetched, HTTP status, content-type, response
-length, how many links/PDF-looking links/allowlisted-domain links were
-found, the first 20 hrefs and first 20 PDF candidates, and an
-accept/reject reason for every candidate the scanner actually considered.
-It also saves the raw HTML to `tools/scanner-cli/.debug/` (gitignored) so
-you can open it in a text editor and compare it with what your browser
-shows at the same URL.
-
-If the debug output says the page "may be JavaScript-rendered" (AQA's
-resource list loads via client-side JavaScript rather than being present
-in the server-rendered HTML), the automated crawl genuinely cannot see
-those links — that's not a bug, it's a real limitation of fetching raw
-HTML. In that case, add manually-verified official URLs to
+...then the automated crawl for that subject genuinely cannot discover
+anything right now, and you should add manually-verified official URLs to
 `functions/scanner/seeds/aqa-manual-links.json` (see the README in that
-folder). Every seed entry still goes through the exact same
-allowlist/SSRF check and live validation as an automatically discovered
-link before anything can be imported — you're only supplying the starting
-URL, never bypassing a safety check.
+folder) — open the real assessment-resources page in your own browser,
+copy the actual `filestore.aqa.org.uk` PDF links AQA serves you, and add
+them there. Every seed entry still goes through the exact same
+allowlist/SSRF check and live `content-type: application/pdf` validation
+as an automatically discovered link before `import-results` can publish
+it — you're only supplying the starting URL, never bypassing a safety
+check.
+
+`--debug` also prints the exact AQA URL fetched, HTTP status,
+content-type, response length, how many links/PDF-looking
+links/allowlisted-domain links were found, the first 20 hrefs and first
+20 PDF candidates, and an accept/reject reason for every candidate the
+scanner actually considered. It saves the raw HTML to
+`tools/scanner-cli/.debug/` (gitignored) so you can open it in a text
+editor and compare it with what your browser shows at the same URL.
 
 To confirm the scanner's parsing/classification logic itself is correct
 (independent of AQA's live page), run the fixture test:

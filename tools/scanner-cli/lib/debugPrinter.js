@@ -32,6 +32,12 @@ function printPageFetchEvent(event) {
   console.log(`  Likely resource candidates (auto-discovered): ${event.likelyResourceLinksFound}`);
   console.log(`  Manual seed candidates: ${event.manualSeedCandidates}`);
 
+  if (event.noDirectPdfLinksFound) {
+    console.log('');
+    console.log('  ⚠ No direct PDF links found in raw AQA HTML.');
+    console.log(`    ${event.noDirectPdfLinksReason}`);
+  }
+
   if (event.possiblyJsRendered) {
     console.log('');
     console.log('  ⚠ This page may be JavaScript-rendered or otherwise not showing');

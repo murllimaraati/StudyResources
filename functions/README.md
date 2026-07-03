@@ -93,10 +93,17 @@ are needed, since they already call these functions via `callAdminFunction`.
 
 ## Notes / limitations
 
-- The AQA adapter parses AQA's public "assessment resources" page HTML. AQA
-  occasionally restructures that page; if a scan returns 0 results, check
-  `scanner/aqaScanner.js`'s `AQA_GCSE_SUBJECTS` resource URLs and the link
-  extraction logic in `extractCandidateLinks`/`parseAqaFilename` first.
+- The AQA adapter parses AQA's public "assessment resources" page HTML. A
+  confirmed live scan (`--debug`) showed this page currently exposes zero
+  direct PDF links in its raw HTML — only generic nav links — likely
+  because the real resource list is rendered client-side. The scanner
+  intentionally does not classify a candidate as a paper asset just
+  because its link *text* looks relevant (that was a real bug, fixed and
+  covered by `scanner/test/aqaScanner.fixture.test.js`); a candidate must
+  look like a genuine official file (filestore host, `.pdf`, or the AQA
+  filestore filename pattern) and be confirmed `content-type:
+  application/pdf` by a live request. See `scanner/seeds/README.md` for
+  the manual-seed fallback this currently requires for AQA.
 - Edexcel/OCR/WJEC-Eduqas adapters are stubbed and throw until implemented;
   `startPastPaperScan` rejects any `examBoard` other than `AQA` up front.
 - Nothing in this backend ever fetches an admin-supplied arbitrary URL — only
