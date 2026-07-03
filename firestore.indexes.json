@@ -1,0 +1,22 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "papers",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "examBoard", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "paperAssets",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "examBoard", "order": "ASCENDING" },
+        { "fieldPath": "qualification", "order": "ASCENDING" },
+        { "fieldPath": "subjectKey", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -1041,6 +1041,22 @@
       border-top: 1px solid var(--line);
     }
 
+    .paper-action-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .paper-detail-status-note {
+      color: var(--muted, #666);
+      font-size: 13px;
+      margin: -6px 0 14px;
+    }
+
+    .related-empty-note {
+      color: var(--muted, #666);
+      font-size: 13px;
+    }
+
     .related-card h2 {
       font-size: 22px;
       margin-bottom: 12px;
@@ -1458,6 +1474,189 @@
       line-height: 1.5;
     }
 
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #e5e5e5;
+      margin-bottom: 20px;
+    }
+
+    .admin-tab-button {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #666;
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+
+    .admin-tab-button:hover {
+      color: var(--accent);
+    }
+
+    .admin-tab-button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .admin-tab-panel[hidden] {
+      display: none;
+    }
+
+    .scanner-cli-notice {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .scanner-cli-notice strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .scanner-cli-notice pre {
+      background: #111;
+      color: #f5f5f5;
+      border-radius: 8px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin: 10px 0;
+      white-space: pre;
+    }
+
+    .scanner-form {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .scanner-fieldset {
+      border: none;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .scanner-fieldset:disabled {
+      opacity: 0.55;
+    }
+
+    .scanner-fieldset button:disabled {
+      cursor: not-allowed;
+    }
+
+    .scanner-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .scanner-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    .scanner-field select,
+    .scanner-field input[type="number"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #d5d5d5;
+      font-size: 14px;
+    }
+
+    .scanner-field-checkbox {
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .scanner-field-checkbox label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .scanner-asset-types {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 0;
+      border-top: 1px solid #eee;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .scanner-asset-types label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .scanner-asset-types-label {
+      font-weight: 700;
+      color: #444;
+    }
+
+    .scanner-status-message {
+      min-height: 20px;
+      color: var(--accent-strong);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .scanner-url-cell {
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-status-success {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .badge-status-warning {
+      background: #fff4e0;
+      color: #8a5a00;
+    }
+
+    .badge-status-danger {
+      background: #fdecec;
+      color: #c62828;
+    }
+
+    .badge-status-info {
+      background: #e9ecef;
+      color: #111;
+    }
+
+    .resource-pending {
+      opacity: 0.65;
+      border-style: dashed !important;
+    }
+
     .settings-container {
       width: 100%;
       max-width: 760px;
@@ -1563,9 +1762,39 @@
 
     body.dark-mode .auth-box,
     body.dark-mode .settings-panel,
-    body.dark-mode .admin-table-wrapper {
+    body.dark-mode .admin-table-wrapper,
+    body.dark-mode .scanner-form {
       background: #181818;
       border-color: #333;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .admin-tabs {
+      border-bottom-color: #333;
+    }
+
+    body.dark-mode .admin-tab-button {
+      color: #bdbdbd;
+    }
+
+    body.dark-mode .scanner-field label,
+    body.dark-mode .scanner-asset-types-label {
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .scanner-field select,
+    body.dark-mode .scanner-field input[type="number"] {
+      background: #222;
+      border-color: #3a3a3a;
+      color: #f5f5f5;
+    }
+
+    body.dark-mode .scanner-asset-types {
+      border-top-color: #333;
+    }
+
+    body.dark-mode .badge-status-info {
+      background: #2a2a2a;
       color: #f5f5f5;
     }
 
@@ -2869,14 +3098,16 @@
             <article class="paper-detail-card">
               <div class="section-heading">
                 <h2>Paper Information</h2>
-                <p>Metadata is ready for real file storage when the paper database is connected.</p>
+                <p>StudyResource links directly to the official exam-board PDF. Nothing is downloaded, copied, or hosted here.</p>
               </div>
 
               <div class="metadata-grid" id="paperMetadataGrid"></div>
 
+              <p class="paper-detail-status-note" id="paperDetailStatusNote"></p>
+
               <div class="paper-action-row">
-                <button class="paper-action-button primary" type="button" onclick="handlePaperPdfAction('view')">View PDF</button>
-                <button class="paper-action-button secondary" type="button" onclick="handlePaperPdfAction('download')">Download PDF</button>
+                <button class="paper-action-button primary" type="button" id="paperOpenButton" onclick="handlePaperPdfAction('open')">Open Official PDF</button>
+                <button class="paper-action-button secondary" type="button" id="paperCopyButton" onclick="handlePaperPdfAction('copy')">Copy Official Link</button>
               </div>
             </article>
 
@@ -3100,28 +3331,177 @@
     <div class="admin-container">
       <div class="admin-title">Admin Panel</div>
       <div class="admin-subtitle">
-        Manage registered users, review their email, last sign-in IP, and control admin access.
+        Manage registered users and the official past paper link scanner.
       </div>
       <div class="admin-message" id="adminMessage"></div>
 
-      <div class="admin-table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Last Sign-in IP</th>
-              <th>Last Login</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="adminUserTableBody"></tbody>
-        </table>
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="admin-tab-button active" data-admin-tab="users" onclick="switchAdminTab('users')">Users</button>
+        <button type="button" class="admin-tab-button" data-admin-tab="scanner" onclick="switchAdminTab('scanner')">Past Paper Scanner</button>
+        <button type="button" class="admin-tab-button" data-admin-tab="results" onclick="switchAdminTab('results')">Scanner Results</button>
+        <button type="button" class="admin-tab-button" data-admin-tab="assets" onclick="switchAdminTab('assets')">Paper Assets</button>
       </div>
 
-      <div class="admin-note">
-        User profiles and roles are loaded from Firestore. Deleting a profile here does not delete the Firebase Auth account.
+      <div class="admin-tab-panel" id="adminTabUsers" data-admin-panel="users">
+        <div class="admin-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Last Sign-in IP</th>
+                <th>Last Login</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminUserTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="admin-note">
+          User profiles and roles are loaded from Firestore. Deleting a profile here does not delete the Firebase Auth account.
+        </div>
+      </div>
+
+      <div class="admin-tab-panel" id="adminTabScanner" data-admin-panel="scanner" hidden>
+        <div class="admin-note">
+          Scans official exam-board sources for public direct PDF links only. StudyResource never downloads, hosts, or mirrors PDFs &mdash; approved links open the official exam-board PDF directly in a new tab.
+        </div>
+
+        <div class="scanner-cli-notice">
+          <strong>Scanning and publishing run from your computer, not this website.</strong>
+          <p>This project runs on the Firebase Spark (free) plan, so the scan/import/validate actions below are handled by a local Node.js CLI (using the Firebase Admin SDK) instead of Cloud Functions &mdash; no Blaze upgrade required. The buttons in this tab are disabled until Cloud Functions are deployed on a Blaze-plan project (optional, not required). Run these from the repo root on your computer:</p>
+          <pre>npm install
+npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun
+npm run import-results -- --jobId &lt;jobId from the scan output&gt;
+npm run validate-links -- --subject biology</pre>
+          <p>See the repo README for full setup steps (service account key, PowerShell environment variable, etc). Results and published papers appear in the tabs below and on the AQA subject pages as soon as they are written to Firestore &mdash; switch tabs or reload to refresh.</p>
+        </div>
+
+        <form class="scanner-form" onsubmit="event.preventDefault();">
+          <fieldset class="scanner-fieldset" disabled>
+            <div class="scanner-form-grid">
+              <div class="scanner-field">
+                <label for="scannerExamBoard">Exam Board</label>
+                <select id="scannerExamBoard">
+                  <option value="AQA">AQA</option>
+                  <option value="EDEXCEL" disabled>Pearson Edexcel (coming soon)</option>
+                  <option value="OCR" disabled>OCR (coming soon)</option>
+                  <option value="WJEC" disabled>WJEC / Eduqas (coming soon)</option>
+                </select>
+              </div>
+              <div class="scanner-field">
+                <label for="scannerQualification">Qualification</label>
+                <select id="scannerQualification">
+                  <option value="GCSE">GCSE</option>
+                </select>
+              </div>
+              <div class="scanner-field">
+                <label for="scannerSubject">Subject</label>
+                <select id="scannerSubject">
+                  <option value="maths">Maths</option>
+                  <option value="biology">Biology</option>
+                  <option value="chemistry">Chemistry</option>
+                  <option value="physics">Physics</option>
+                  <option value="combinedScience">Combined Science</option>
+                </select>
+              </div>
+              <div class="scanner-field">
+                <label for="scannerYearFrom">Year From</label>
+                <input type="number" id="scannerYearFrom" placeholder="2018" min="2000" max="2100" />
+              </div>
+              <div class="scanner-field">
+                <label for="scannerYearTo">Year To</label>
+                <input type="number" id="scannerYearTo" placeholder="2025" min="2000" max="2100" />
+              </div>
+              <div class="scanner-field scanner-field-checkbox">
+                <label for="scannerDryRun">
+                  <input type="checkbox" id="scannerDryRun" checked />
+                  Dry Run (find links, don&rsquo;t publish them)
+                </label>
+              </div>
+            </div>
+
+            <div class="scanner-asset-types" id="scannerAssetTypes">
+              <span class="scanner-asset-types-label">Asset Types</span>
+              <label><input type="checkbox" value="Question Paper" checked /> Question Paper</label>
+              <label><input type="checkbox" value="Mark Scheme" checked /> Mark Scheme</label>
+              <label><input type="checkbox" value="Insert" checked /> Insert</label>
+              <label><input type="checkbox" value="Examiner Report" checked /> Examiner Report</label>
+              <label><input type="checkbox" value="Answer Booklet" checked /> Answer Booklet</label>
+              <label><input type="checkbox" value="Formula Sheet" checked /> Formula Sheet</label>
+            </div>
+
+            <div class="scanner-status-message" id="scannerStatusMessage"></div>
+
+            <div class="action-group">
+              <button type="button" class="success-button" onclick="runPastPaperScan(true)" title="Run from your computer: npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun">Run Dry Scan</button>
+              <button type="button" class="secondary-button" onclick="runPastPaperScan(false)" title="Run from your computer: npm run scan:aqa -- --subject biology --from 2023 --to 2023 --dryRun false">Run Scan for Review</button>
+              <button type="button" class="secondary-button" onclick="validateExistingLinksFromForm()" title="Run from your computer: npm run validate-links -- --subject biology">Validate Existing Links</button>
+              <button type="button" class="success-button" onclick="importSelectedScannerResults()" title="Run from your computer: npm run import-results -- --jobId <jobId>">Import Selected</button>
+              <button type="button" class="secondary-button" onclick="reviewSelectedScannerResults('APPROVED')" title="Review happens via the local CLI import step for now.">Approve Selected</button>
+              <button type="button" class="danger-button" onclick="reviewSelectedScannerResults('REJECTED')" title="Review happens via the local CLI import step for now.">Reject Selected</button>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+
+      <div class="admin-tab-panel" id="adminTabResults" data-admin-panel="results" hidden>
+        <div class="admin-note">
+          Select rows to import, approve, or reject using the buttons on the Past Paper Scanner tab. Only official allowlisted domains ever appear here.
+        </div>
+        <div class="admin-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                <th>Board</th>
+                <th>Qual.</th>
+                <th>Subject</th>
+                <th>Spec.</th>
+                <th>Series</th>
+                <th>Paper</th>
+                <th>Resource</th>
+                <th>URL</th>
+                <th>Link Type</th>
+                <th>HTTP</th>
+                <th>Confidence</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="scannerResultsTableBody">
+              <tr><td colspan="14">Run a scan to see results.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-tab-panel" id="adminTabAssets" data-admin-panel="assets" hidden>
+        <div class="admin-note">
+          Published official paper assets currently live on the site. Use &ldquo;Validate Existing Links&rdquo; on the Past Paper Scanner tab to re-check these URLs.
+        </div>
+        <div class="admin-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Board / Qual.</th>
+                <th>Subject</th>
+                <th>Series</th>
+                <th>Paper</th>
+                <th>Resource</th>
+                <th>URL</th>
+                <th>Status</th>
+                <th>Last Checked</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="paperAssetsTableBody">
+              <tr><td colspan="9">Loading paper assets...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -3152,6 +3532,14 @@
       email: 'mohitmarraati@gmail.com',
       username: 'Mohit Marraati'
     };
+
+    // This project runs on the Firebase Spark (free) plan: scanning and
+    // publishing past papers happen via the local Node CLI in tools/scanner-cli
+    // (npm run scan:aqa / import-results / validate-links), not Cloud
+    // Functions. Flip this to true only after deploying functions/ on a
+    // Blaze-plan project — the Scanner tab's action buttons stay disabled
+    // until then so nobody hits a call to an undeployed function.
+    const CLOUD_FUNCTIONS_AVAILABLE = false;
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -3727,7 +4115,7 @@
           const currentUser = getCurrentUser();
           if (currentUser && currentUser.isAdmin) {
             showPage('adminPage');
-            renderAdminTable();
+            switchAdminTab(route.params.get('tab') || 'users');
           } else {
             showPage('homePage');
             updateBrowserRoute('/', true);
@@ -4049,6 +4437,34 @@
       if (message) message.textContent = '';
     }
 
+    // Paper resources support two shapes for backward compatibility:
+    // - legacy placeholder strings, e.g. "Mark Scheme"
+    // - resource asset objects, e.g. { type, label, officialUrl, status, ... }
+    function getResourceTypeName(resource) {
+      return typeof resource === 'string' ? resource : (resource.type || resource.label || 'Resource');
+    }
+
+    function getResourceLabel(resource) {
+      return typeof resource === 'string' ? resource : (resource.label || resource.type || 'Resource');
+    }
+
+    function getResourceAsset(resource) {
+      return typeof resource === 'string' ? null : resource;
+    }
+
+    function findPaperInSubjectData(subjectData, seriesTitle, paperName) {
+      const group = (subjectData.groups || []).find(g => g.title === seriesTitle);
+      if (!group) return null;
+      return group.papers.find(p => p.name === paperName) || null;
+    }
+
+    function findResourceAsset(subjectData, seriesTitle, paperName, resourceType) {
+      const paper = findPaperInSubjectData(subjectData, seriesTitle, paperName);
+      if (!paper) return null;
+      const resource = paper.resources.find(r => getResourceTypeName(r) === resourceType);
+      return getResourceAsset(resource);
+    }
+
     function renderAqaSubjectPaperGroups(subjectData) {
       const container = document.getElementById('aqaSubjectPaperGroups');
       if (!container) return;
@@ -4091,10 +4507,17 @@
           const resources = document.createElement('div');
           resources.className = 'paper-resource-links';
 
-          paper.resources.forEach(resourceType => {
+          paper.resources.forEach(resource => {
+            const resourceType = getResourceTypeName(resource);
+            const asset = getResourceAsset(resource);
+
             const button = document.createElement('button');
             button.type = 'button';
-            button.textContent = resourceType;
+            button.textContent = getResourceLabel(resource);
+            if (asset && asset.status && asset.status !== 'APPROVED') {
+              button.classList.add('resource-pending');
+              button.title = 'This link is still awaiting review and is not published yet.';
+            }
             button.addEventListener('click', () => {
               openPaperDetailPage(currentAqaSubjectKey, group.title, paper.name, resourceType);
             });
@@ -4180,33 +4603,176 @@
       };
     }
 
-    function getPlaceholderPdfUrl(detail) {
-      const slug = [
-        detail.qualification,
-        detail.examBoard,
-        detail.subject,
-        detail.year,
-        detail.session,
-        detail.paperName,
-        detail.resourceType
-      ]
-        .join('-')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
+    // ---------------------------------------------------------------------
+    // Dynamic paper data loading (Firestore -> AQA_SUBJECT_DATA / search)
+    //
+    // The site works with zero Firestore paper data (existing "No papers
+    // added yet" placeholders, no crashes). Once an admin imports scanner
+    // results, published papers/paperAssets are merged into the same
+    // AQA_SUBJECT_DATA / SEARCH_RESULTS_DATA structures the rest of the
+    // app already renders from, so no other rendering code needs to know
+    // the data came from Firestore instead of being hardcoded.
+    // ---------------------------------------------------------------------
 
-      return `#placeholder-${slug}.pdf`;
+    function buildPaperName(paperNumber, tier) {
+      return !tier || tier === 'Not tiered' ? paperNumber : `${paperNumber} ${tier}`;
+    }
+
+    async function loadPublishedPaperData() {
+      const firebaseServices = getFirebaseServices();
+      if (!firebaseServices) return [];
+
+      try {
+        const [papersSnap, assetsSnap] = await Promise.all([
+          firebaseServices.getDocs(firebaseServices.query(
+            firebaseServices.collection(firebaseServices.db, 'papers'),
+            firebaseServices.where('examBoard', '==', 'AQA'),
+            firebaseServices.where('status', '==', 'PUBLISHED')
+          )),
+          firebaseServices.getDocs(firebaseServices.query(
+            firebaseServices.collection(firebaseServices.db, 'paperAssets'),
+            firebaseServices.where('examBoard', '==', 'AQA')
+          ))
+        ]);
+
+        const papers = [];
+        papersSnap.forEach(paperDoc => papers.push(paperDoc.data()));
+
+        const assetsByPaperId = {};
+        assetsSnap.forEach(assetDoc => {
+          const asset = assetDoc.data();
+          if (!assetsByPaperId[asset.paperId]) assetsByPaperId[asset.paperId] = [];
+          assetsByPaperId[asset.paperId].push(asset);
+        });
+
+        return papers.map(paper => ({ paper, assets: assetsByPaperId[paper.id] || [] }));
+      } catch (error) {
+        console.error('Could not load published paper data from Firestore:', error);
+        return [];
+      }
+    }
+
+    function mergeFirestorePaperDataIntoAqaSubjectData(paperRecords) {
+      const seriesBySubject = {};
+
+      paperRecords.forEach(({ paper, assets }) => {
+        if (!AQA_SUBJECT_DATA[paper.subjectKey] || !assets.length) return;
+
+        seriesBySubject[paper.subjectKey] = seriesBySubject[paper.subjectKey] || {};
+        const seriesTitle = paper.seriesTitle || buildSeriesTitleFromParts(paper.session, paper.year);
+        seriesBySubject[paper.subjectKey][seriesTitle] = seriesBySubject[paper.subjectKey][seriesTitle] || [];
+
+        seriesBySubject[paper.subjectKey][seriesTitle].push({
+          name: paper.paperName || buildPaperName(paper.paperNumber, paper.tier),
+          resources: assets.map(asset => ({
+            type: asset.resourceType,
+            label: asset.resourceType,
+            officialUrl: asset.officialUrl,
+            linkType: asset.linkType,
+            sourceDomain: asset.sourceDomain,
+            status: asset.status,
+            httpStatus: asset.httpStatus,
+            contentType: asset.contentType,
+            lastCheckedAt: asset.lastCheckedAt,
+            confidenceScore: asset.confidenceScore
+          }))
+        });
+      });
+
+      Object.entries(seriesBySubject).forEach(([subjectKey, seriesMap]) => {
+        const groups = Object.entries(seriesMap)
+          .map(([title, papers]) => ({ title, papers }))
+          .sort((a, b) => {
+            const seriesA = parseSeriesTitle(a.title);
+            const seriesB = parseSeriesTitle(b.title);
+            return Number(seriesB.year) - Number(seriesA.year) || seriesA.session.localeCompare(seriesB.session);
+          });
+
+        AQA_SUBJECT_DATA[subjectKey].groups = groups;
+
+        const years = uniqueSorted(groups.map(group => parseSeriesTitle(group.title).year)).reverse();
+        const sessions = uniqueSorted(groups.map(group => parseSeriesTitle(group.title).session));
+        const tiers = uniqueSorted(groups.flatMap(group => group.papers.map(paper => parsePaperName(paper.name).tier)));
+        const paperTypes = uniqueSorted(groups.flatMap(group => group.papers.map(paper => parsePaperName(paper.name).paperNumber)));
+        const resourceTypes = uniqueSorted(groups.flatMap(group => group.papers.flatMap(paper => paper.resources.map(getResourceTypeName))));
+
+        AQA_SUBJECT_DATA[subjectKey].filterOptions = { years, paperTypes, tiers, sessions, resourceTypes };
+      });
+    }
+
+    function buildSeriesTitleFromParts(session, year) {
+      return `${session || 'Unknown'} ${year || 'Unknown'}`;
+    }
+
+    function rebuildSearchResultsFromAqaSubjectData() {
+      SEARCH_RESULTS_DATA.length = 0;
+
+      Object.entries(AQA_SUBJECT_DATA).forEach(([subjectKey, subjectData]) => {
+        subjectData.groups.forEach(group => {
+          const series = parseSeriesTitle(group.title);
+          group.papers.forEach(paper => {
+            paper.resources.forEach(resource => {
+              const asset = getResourceAsset(resource);
+              if (!asset || asset.status !== 'APPROVED') return;
+
+              SEARCH_RESULTS_DATA.push({
+                subjectKey,
+                qualification: 'GCSE',
+                examBoard: 'AQA',
+                subject: subjectData.name,
+                year: series.year,
+                session: series.session,
+                paperName: paper.name,
+                resourceType: getResourceTypeName(resource)
+              });
+            });
+          });
+        });
+      });
+    }
+
+    async function loadAqaSubjectDataFromFirestore() {
+      const paperRecords = await loadPublishedPaperData();
+      if (paperRecords.length) {
+        mergeFirestorePaperDataIntoAqaSubjectData(paperRecords);
+        rebuildSearchResultsFromAqaSubjectData();
+      }
+      return paperRecords;
+    }
+
+    function refreshPaperViewsAfterImport() {
+      const activePageId = getActivePageId();
+
+      if (activePageId === 'aqaSubjectPage') {
+        renderAqaSubjectPage(currentAqaSubjectKey);
+      }
+
+      if (activePageId === 'paperDetailPage' && currentPaperDetail) {
+        const refreshedDetail = buildPaperDetail(
+          currentPaperDetail.subjectKey,
+          currentPaperDetail.seriesTitle,
+          currentPaperDetail.paperName,
+          currentPaperDetail.resourceType
+        );
+        renderPaperDetailPage(refreshedDetail);
+      }
+
+      if (activePageId === 'searchResultsPage') {
+        populateSearchFilters();
+        renderSearchResults();
+      }
     }
 
     function buildPaperDetail(subjectKey, seriesTitle, paperName, resourceType) {
       const subjectData = AQA_SUBJECT_DATA[subjectKey] || AQA_SUBJECT_DATA.maths;
+      const resolvedSubjectKey = AQA_SUBJECT_DATA[subjectKey] ? subjectKey : 'maths';
       const series = parseSeriesTitle(seriesTitle);
       const paperParts = parsePaperName(paperName);
 
       return {
         qualification: 'GCSE',
         examBoard: 'AQA',
-        subjectKey: AQA_SUBJECT_DATA[subjectKey] ? subjectKey : 'maths',
+        subjectKey: resolvedSubjectKey,
         subject: subjectData.name,
         year: series.year,
         session: series.session,
@@ -4215,7 +4781,8 @@
         paperNumber: paperParts.paperNumber,
         tier: paperParts.tier,
         resourceType,
-        subjectData
+        subjectData,
+        resourceAsset: findResourceAsset(subjectData, seriesTitle, paperName, resourceType)
       };
     }
 
@@ -4270,7 +4837,12 @@
 
       list.innerHTML = '';
 
-      ['Mark Scheme', 'Examiner Report', 'Insert'].forEach(resourceType => {
+      const paper = findPaperInSubjectData(detail.subjectData, detail.seriesTitle, detail.paperName);
+      const otherResourceTypes = paper
+        ? paper.resources.map(getResourceTypeName).filter(resourceType => resourceType !== detail.resourceType)
+        : ['Mark Scheme', 'Examiner Report', 'Insert'].filter(resourceType => resourceType !== detail.resourceType);
+
+      otherResourceTypes.forEach(resourceType => {
         list.appendChild(createRelatedButton(resourceType, () => {
           openPaperDetailPage(detail.subjectKey, detail.seriesTitle, detail.paperName, resourceType);
         }));
@@ -4279,30 +4851,74 @@
       const sameSeries = detail.subjectData.groups.find(group => group.title === detail.seriesTitle);
       if (sameSeries) {
         sameSeries.papers
-          .filter(paper => paper.name !== detail.paperName)
-          .forEach(paper => {
-            list.appendChild(createRelatedButton(`Other paper: ${paper.name}`, () => {
-              openPaperDetailPage(detail.subjectKey, detail.seriesTitle, paper.name, 'Question Paper');
+          .filter(otherPaper => otherPaper.name !== detail.paperName)
+          .forEach(otherPaper => {
+            list.appendChild(createRelatedButton(`Other paper: ${otherPaper.name}`, () => {
+              openPaperDetailPage(detail.subjectKey, detail.seriesTitle, otherPaper.name, getResourceTypeName(otherPaper.resources[0] || 'Question Paper'));
             }));
           });
       }
+
+      if (!list.children.length) {
+        const emptyNote = document.createElement('p');
+        emptyNote.className = 'related-empty-note';
+        emptyNote.textContent = 'No related resources added yet.';
+        list.appendChild(emptyNote);
+      }
+    }
+
+    function getPaperDetailActionState(detail) {
+      const asset = detail.resourceAsset;
+
+      if (asset && asset.status === 'APPROVED' && asset.officialUrl && asset.linkType === 'OFFICIAL_DIRECT_PDF') {
+        return { canOpen: true, buttonLabel: 'Open Official PDF', officialUrl: asset.officialUrl, statusNote: `Official PDF from ${asset.sourceDomain || 'the exam board'}.` };
+      }
+
+      if (asset && asset.status === 'APPROVED' && asset.officialUrl && asset.linkType === 'OFFICIAL_RESOURCE_PAGE') {
+        return { canOpen: true, buttonLabel: 'Open on Exam Board Website', officialUrl: asset.officialUrl, statusNote: `Official resource page on ${asset.sourceDomain || 'the exam board site'}.` };
+      }
+
+      if (asset && (asset.status === 'BROKEN_LINK' || asset.status === 'RESTRICTED')) {
+        return { canOpen: false, buttonLabel: 'Link Unavailable', officialUrl: null, statusNote: asset.status === 'BROKEN_LINK' ? 'This official link is currently broken and is being reviewed.' : 'This official link currently requires restricted access.' };
+      }
+
+      if (asset) {
+        return { canOpen: false, buttonLabel: 'Pending Review', officialUrl: null, statusNote: 'This official link is awaiting admin review before it is published.' };
+      }
+
+      return { canOpen: false, buttonLabel: 'Open Official PDF', officialUrl: null, statusNote: 'This official PDF link has not been added yet.' };
     }
 
     function renderPaperDetailPage(detail) {
-      currentPaperDetail = {
-        ...detail,
-        pdfUrl: getPlaceholderPdfUrl(detail)
-      };
+      currentPaperDetail = { ...detail };
 
       const shortPaperTitle = `${detail.seriesTitle} ${detail.paperName}`;
       const fullTitle = `${detail.examBoard} ${detail.qualification} ${detail.subject} ${shortPaperTitle} ${detail.resourceType}`;
+      const actionState = getPaperDetailActionState(currentPaperDetail);
 
       document.getElementById('paperDetailSubjectCrumb').textContent = detail.subject;
       document.getElementById('paperDetailPaperCrumb').textContent = shortPaperTitle;
       document.getElementById('paperDetailKicker').textContent = `${detail.qualification} > ${detail.examBoard} > ${detail.subject}`;
       document.getElementById('paperDetailTitle').textContent = fullTitle;
-      document.getElementById('paperDetailDescription').textContent = `${shortPaperTitle}. PDF files can connect to this route later.`;
+      document.getElementById('paperDetailDescription').textContent = `${shortPaperTitle} ${detail.resourceType}. StudyResource links directly to the official exam-board PDF and never hosts a copy itself.`;
       document.getElementById('paperDetailMessage').textContent = '';
+
+      const openButton = document.getElementById('paperOpenButton');
+      if (openButton) {
+        openButton.textContent = actionState.buttonLabel;
+        openButton.disabled = !actionState.canOpen;
+        openButton.classList.toggle('resource-pending', !actionState.canOpen);
+      }
+
+      const copyButton = document.getElementById('paperCopyButton');
+      if (copyButton) {
+        copyButton.hidden = !actionState.canOpen;
+      }
+
+      const statusNote = document.getElementById('paperDetailStatusNote');
+      if (statusNote) {
+        statusNote.textContent = actionState.statusNote;
+      }
 
       renderPaperMetadata(currentPaperDetail);
       renderRelatedResources(currentPaperDetail);
@@ -4319,8 +4935,32 @@
       const message = document.getElementById('paperDetailMessage');
       if (!message || !currentPaperDetail) return;
 
-      const actionLabel = action === 'download' ? 'Download PDF' : 'View PDF';
-      message.textContent = `${actionLabel} will use the connected PDF file once storage is added.`;
+      const actionState = getPaperDetailActionState(currentPaperDetail);
+
+      if (action === 'open') {
+        if (actionState.canOpen && actionState.officialUrl) {
+          window.open(actionState.officialUrl, '_blank', 'noopener,noreferrer');
+          message.textContent = '';
+        } else {
+          message.textContent = actionState.statusNote;
+        }
+        return;
+      }
+
+      if (action === 'copy') {
+        if (!actionState.canOpen || !actionState.officialUrl) {
+          message.textContent = actionState.statusNote;
+          return;
+        }
+
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(actionState.officialUrl)
+            .then(() => { message.textContent = 'Official link copied to your clipboard.'; })
+            .catch(() => { message.textContent = actionState.officialUrl; });
+        } else {
+          message.textContent = actionState.officialUrl;
+        }
+      }
     }
 
     function showPage(pageId) {
@@ -4343,7 +4983,7 @@
 
     function formatDate(dateValue) {
       if (!dateValue) return 'Never';
-      const date = new Date(dateValue);
+      const date = typeof dateValue?.toDate === 'function' ? dateValue.toDate() : new Date(dateValue);
       if (Number.isNaN(date.getTime())) return 'Unknown';
       return date.toLocaleString();
     }
@@ -4518,8 +5158,31 @@
         deleteDoc: firebaseFns.deleteDoc,
         writeBatch: firebaseFns.writeBatch,
         query: firebaseFns.query,
-        where: firebaseFns.where
+        where: firebaseFns.where,
+        orderBy: firebaseFns.orderBy,
+        limit: firebaseFns.limit,
+        httpsCallable: firebaseFns.httpsCallable
       };
+    }
+
+    // Calls an admin-only Cloud Function (see /functions). The server
+    // independently re-verifies the caller's ID token and Firestore admin
+    // role on every call — this is not just a frontend convenience wrapper.
+    function callAdminFunction(name, data) {
+      if (!CLOUD_FUNCTIONS_AVAILABLE) {
+        return Promise.reject(new Error(
+          'Cloud Functions are not deployed for this project. Run the local scanner CLI instead: ' +
+          'npm run scan:aqa / npm run import-results / npm run validate-links (see README).'
+        ));
+      }
+
+      const firebaseServices = getFirebaseServices();
+      if (!firebaseServices || !firebaseServices.httpsCallable || !window.firebaseFunctions) {
+        return Promise.reject(new Error('Cloud Functions are still loading. Try again in a moment.'));
+      }
+
+      const callable = firebaseServices.httpsCallable(window.firebaseFunctions, name);
+      return callable(data).then(result => result.data);
     }
 
     function buildFirebaseSessionUser(firebaseUser, profile = {}) {
@@ -5176,7 +5839,310 @@
 
       clearAdminMessage();
       showPage('adminPage');
-      await renderAdminTable();
+      switchAdminTab('users');
+    }
+
+    // -----------------------------------------------------------------------
+    // Admin tabs: Users / Past Paper Scanner / Scanner Results / Paper Assets
+    // -----------------------------------------------------------------------
+
+    function switchAdminTab(tabName) {
+      const validTabs = ['users', 'scanner', 'results', 'assets'];
+      const nextTab = validTabs.includes(tabName) ? tabName : 'users';
+
+      document.querySelectorAll('[data-admin-tab]').forEach(button => {
+        button.classList.toggle('active', button.dataset.adminTab === nextTab);
+      });
+      document.querySelectorAll('[data-admin-panel]').forEach(panel => {
+        panel.hidden = panel.dataset.adminPanel !== nextTab;
+      });
+
+      if (!isRenderingRoute) {
+        updateBrowserRoute(`/admin?tab=${nextTab}`, true);
+      }
+
+      if (nextTab === 'users') renderAdminTable();
+      if (nextTab === 'results') renderScannerResultsTable();
+      if (nextTab === 'assets') renderPaperAssetsTable();
+    }
+
+    const SCANNER_STATUS_BADGE_CLASS = {
+      FOUND: 'badge-status-info',
+      PENDING_REVIEW: 'badge-status-warning',
+      APPROVED: 'badge-status-success',
+      IMPORTED: 'badge-status-success',
+      UPDATED: 'badge-status-success',
+      PUBLISHED: 'badge-status-success',
+      DUPLICATE: 'badge-status-info',
+      BROKEN_LINK: 'badge-status-danger',
+      RESTRICTED: 'badge-status-danger',
+      NEEDS_REVIEW: 'badge-status-warning',
+      REJECTED: 'badge-status-danger'
+    };
+
+    function renderStatusBadge(status) {
+      const badgeClass = SCANNER_STATUS_BADGE_CLASS[status] || 'badge-status-info';
+      return `<span class="badge ${badgeClass}">${escapeHtml(status || 'UNKNOWN')}</span>`;
+    }
+
+    function getScannerFormValues() {
+      return {
+        examBoard: document.getElementById('scannerExamBoard')?.value || 'AQA',
+        qualification: document.getElementById('scannerQualification')?.value || 'GCSE',
+        subjectKey: document.getElementById('scannerSubject')?.value || 'biology',
+        yearFrom: Number(document.getElementById('scannerYearFrom')?.value) || null,
+        yearTo: Number(document.getElementById('scannerYearTo')?.value) || null,
+        assetTypes: Array.from(document.querySelectorAll('#scannerAssetTypes input[type="checkbox"]:checked')).map(checkbox => checkbox.value),
+        dryRun: document.getElementById('scannerDryRun')?.checked !== false
+      };
+    }
+
+    async function runPastPaperScan(forceDryRun) {
+      const currentUser = getCurrentUser();
+      if (!currentUser || !currentUser.isAdmin) {
+        alert('Access denied.');
+        return;
+      }
+
+      const formValues = getScannerFormValues();
+      const dryRun = forceDryRun !== undefined ? Boolean(forceDryRun) : formValues.dryRun;
+      const statusMessage = document.getElementById('scannerStatusMessage');
+
+      if (statusMessage) statusMessage.textContent = 'Scanning official AQA resources…';
+      clearAdminMessage();
+
+      try {
+        const data = await callAdminFunction('startPastPaperScan', { ...formValues, dryRun });
+        if (statusMessage) statusMessage.textContent = '';
+
+        showAdminMessage(
+          `Scan complete. Found ${data.discoveredCount} candidate link(s), ${data.rejectedCount} rejected. ` +
+          'Nothing is published yet — review the results below and use Import Selected to publish.',
+          'success'
+        );
+
+        switchAdminTab('results');
+      } catch (error) {
+        if (statusMessage) statusMessage.textContent = '';
+        showAdminMessage(error?.message || 'The scan failed.', 'error');
+      }
+    }
+
+    async function validateExistingLinksFromForm() {
+      const currentUser = getCurrentUser();
+      if (!currentUser || !currentUser.isAdmin) {
+        alert('Access denied.');
+        return;
+      }
+
+      const formValues = getScannerFormValues();
+      const statusMessage = document.getElementById('scannerStatusMessage');
+      if (statusMessage) statusMessage.textContent = 'Validating existing official links…';
+      clearAdminMessage();
+
+      try {
+        const data = await callAdminFunction('validateExistingPaperLinks', {
+          examBoard: formValues.examBoard,
+          qualification: formValues.qualification,
+          subjectKey: formValues.subjectKey
+        });
+
+        if (statusMessage) statusMessage.textContent = '';
+        showAdminMessage(
+          `Checked ${data.checkedCount} link(s): ${data.okCount} OK, ${data.brokenCount} broken, ${data.restrictedCount} restricted.`,
+          'success'
+        );
+
+        await renderPaperAssetsTable();
+        await loadAqaSubjectDataFromFirestore();
+        refreshPaperViewsAfterImport();
+      } catch (error) {
+        if (statusMessage) statusMessage.textContent = '';
+        showAdminMessage(error?.message || 'Could not validate existing links.', 'error');
+      }
+    }
+
+    const selectedScannerResultIds = new Set();
+
+    function toggleScannerResultSelection(resultId, isChecked) {
+      if (isChecked) selectedScannerResultIds.add(resultId);
+      else selectedScannerResultIds.delete(resultId);
+    }
+
+    function getSelectedScannerResultIds() {
+      return Array.from(selectedScannerResultIds);
+    }
+
+    function renderScannerResultRow(result) {
+      const row = document.createElement('tr');
+      const isChecked = selectedScannerResultIds.has(result.id);
+
+      row.innerHTML = `
+        <td><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleScannerResultSelection('${result.id}', this.checked)"></td>
+        <td>${escapeHtml(result.examBoard)}</td>
+        <td>${escapeHtml(result.qualification)}</td>
+        <td>${escapeHtml(result.subjectName)}</td>
+        <td>${escapeHtml(result.specificationCode || '')}</td>
+        <td>${escapeHtml(result.seriesTitle)}</td>
+        <td>${escapeHtml(result.paperName)}</td>
+        <td>${escapeHtml(result.resourceType)}</td>
+        <td class="scanner-url-cell"><a href="${escapeHtml(result.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(result.sourceDomain || result.officialUrl)}</a></td>
+        <td>${escapeHtml(result.linkType || '')}</td>
+        <td>${escapeHtml(result.httpStatus ?? '—')}</td>
+        <td>${Math.round((result.confidenceScore || 0) * 100)}%</td>
+        <td>${renderStatusBadge(result.status)}</td>
+        <td>
+          <div class="action-group">
+            <button class="secondary-button" type="button" data-open-url="${escapeHtml(result.officialUrl)}">Open</button>
+          </div>
+        </td>
+      `;
+
+      const openButton = row.querySelector('[data-open-url]');
+      if (openButton) {
+        openButton.addEventListener('click', () => {
+          window.open(openButton.dataset.openUrl, '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      return row;
+    }
+
+    async function renderScannerResultsTable() {
+      const tbody = document.getElementById('scannerResultsTableBody');
+      if (!tbody) return;
+
+      const firebaseServices = getFirebaseServices();
+      if (!firebaseServices) {
+        tbody.innerHTML = '<tr><td colspan="14">Firebase is still loading. Try again in a moment.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="14">Loading scanner results...</td></tr>';
+
+      try {
+        const snapshot = await firebaseServices.getDocs(
+          firebaseServices.query(
+            firebaseServices.collection(firebaseServices.db, 'scannerResults'),
+            firebaseServices.orderBy('createdAt', 'desc'),
+            firebaseServices.limit(150)
+          )
+        );
+
+        const results = [];
+        snapshot.forEach(resultDoc => results.push({ id: resultDoc.id, ...resultDoc.data() }));
+
+        tbody.innerHTML = '';
+
+        if (!results.length) {
+          tbody.innerHTML = '<tr><td colspan="14">No scanner results yet. Run a scan above.</td></tr>';
+          return;
+        }
+
+        results.forEach(result => tbody.appendChild(renderScannerResultRow(result)));
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="14">${escapeHtml(error?.message || 'Could not load scanner results.')}</td></tr>`;
+      }
+    }
+
+    async function importSelectedScannerResults() {
+      const resultIds = getSelectedScannerResultIds();
+      if (!resultIds.length) {
+        showAdminMessage('Select at least one scanner result to import.', 'error');
+        return;
+      }
+
+      try {
+        const data = await callAdminFunction('importScannerResults', { resultIds });
+        showAdminMessage(`Imported ${data.importedCount} asset(s). Skipped ${data.skippedCount}.`, 'success');
+        selectedScannerResultIds.clear();
+
+        await renderScannerResultsTable();
+        await loadAqaSubjectDataFromFirestore();
+        refreshPaperViewsAfterImport();
+        await renderPaperAssetsTable();
+      } catch (error) {
+        showAdminMessage(error?.message || 'Could not import selected results.', 'error');
+      }
+    }
+
+    async function reviewSelectedScannerResults(status) {
+      const resultIds = getSelectedScannerResultIds();
+      if (!resultIds.length) {
+        showAdminMessage('Select at least one scanner result first.', 'error');
+        return;
+      }
+
+      try {
+        await callAdminFunction('reviewScannerResults', { resultIds, status });
+        showAdminMessage(`${resultIds.length} result(s) marked ${status.toLowerCase()}.`, 'success');
+        await renderScannerResultsTable();
+      } catch (error) {
+        showAdminMessage(error?.message || 'Could not update selected results.', 'error');
+      }
+    }
+
+    async function renderPaperAssetsTable() {
+      const tbody = document.getElementById('paperAssetsTableBody');
+      if (!tbody) return;
+
+      const firebaseServices = getFirebaseServices();
+      if (!firebaseServices) {
+        tbody.innerHTML = '<tr><td colspan="9">Firebase is still loading. Try again in a moment.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '<tr><td colspan="9">Loading paper assets...</td></tr>';
+
+      try {
+        const snapshot = await firebaseServices.getDocs(
+          firebaseServices.query(
+            firebaseServices.collection(firebaseServices.db, 'paperAssets'),
+            firebaseServices.orderBy('updatedAt', 'desc'),
+            firebaseServices.limit(200)
+          )
+        );
+
+        const assets = [];
+        snapshot.forEach(assetDoc => assets.push({ id: assetDoc.id, ...assetDoc.data() }));
+
+        tbody.innerHTML = '';
+
+        if (!assets.length) {
+          tbody.innerHTML = '<tr><td colspan="9">No published paper assets yet. Import scanner results to publish papers.</td></tr>';
+          return;
+        }
+
+        assets.forEach(asset => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${escapeHtml(asset.examBoard)} ${escapeHtml(asset.qualification)}</td>
+            <td>${escapeHtml(asset.subjectName)}</td>
+            <td>${escapeHtml(asset.seriesTitle)}</td>
+            <td>${escapeHtml(asset.paperName)}</td>
+            <td>${escapeHtml(asset.resourceType)}</td>
+            <td class="scanner-url-cell"><a href="${escapeHtml(asset.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(asset.sourceDomain || asset.officialUrl)}</a></td>
+            <td>${renderStatusBadge(asset.status)}</td>
+            <td>${escapeHtml(formatDate(asset.lastCheckedAt))}</td>
+            <td>
+              <div class="action-group">
+                <button class="secondary-button" type="button" data-open-url="${escapeHtml(asset.officialUrl)}">Open</button>
+              </div>
+            </td>
+          `;
+
+          const openButton = row.querySelector('[data-open-url]');
+          if (openButton) {
+            openButton.addEventListener('click', () => {
+              window.open(openButton.dataset.openUrl, '_blank', 'noopener,noreferrer');
+            });
+          }
+
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="9">${escapeHtml(error?.message || 'Could not load paper assets.')}</td></tr>`;
+      }
     }
 
     async function renderAdminTable() {
@@ -5365,6 +6331,8 @@
     }
 
     window.handleFirebaseAuthReady = function(auth, db, firebaseFns) {
+      loadAqaSubjectDataFromFirestore().then(() => refreshPaperViewsAfterImport());
+
       firebaseFns.onAuthStateChanged(auth, async firebaseUser => {
         if (!firebaseUser) {
           clearCurrentUser();
@@ -5456,8 +6424,14 @@
       deleteDoc,
       writeBatch,
       query,
-      where
+      where,
+      orderBy,
+      limit
     } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-firestore.js";
+    import {
+      getFunctions,
+      httpsCallable
+    } from "https://www.gstatic.com/firebasejs/12.12.0/firebase-functions.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB168Nl_DInUR-vcCCsd7Y9BtphDTCj3VY",
@@ -5471,10 +6445,12 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const functionsInstance = getFunctions(app);
 
     window.firebaseApp = app;
     window.firebaseAuth = auth;
     window.firebaseDb = db;
+    window.firebaseFunctions = functionsInstance;
 
     window.firebaseFns = {
       createUserWithEmailAndPassword,
@@ -5493,7 +6469,10 @@
       deleteDoc,
       writeBatch,
       query,
-      where
+      where,
+      orderBy,
+      limit,
+      httpsCallable
     };
 
 
